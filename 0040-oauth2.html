@@ -1,0 +1,1142 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lição 0040 — OAuth 2.0 — Authorization Code & PKCE</title>
+<style>/* ============================================================
+     CSS Variables & Theme
+     ============================================================ */
+  :root {
+    --bg-body: #fafafa;
+    --bg-card: #ffffff;
+    --bg-code: #1e1e2e;
+    --bg-inline: #f3f4f6;
+    --bg-callout: #fff8e1;
+    --bg-callout-border: #ffcc02;
+    --bg-success: #e8f5e9;
+    --bg-success-border: #4caf50;
+    --bg-error: #ffebee;
+    --bg-error-border: #f44336;
+    --bg-table-header: #f5f5f5;
+    --bg-table-row-alt: #fafafa;
+
+    --text-primary: #1a1a2e;
+    --text-secondary: #4a4a6a;
+    --text-muted: #6b6b8a;
+    --text-code: #e0e0e0;
+    --text-link: #2563eb;
+    --text-link-hover: #1d4ed8;
+
+    --border-color: #e5e7eb;
+    --border-radius: 8px;
+    --border-radius-lg: 12px;
+
+    --font-body: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --font-mono: "SF Mono", "Fira Code", "Cascadia Code", "Consolas", "Monaco", monospace;
+
+    --shadow-sm: 0 1px 2px rgba(0,0,0,0.04);
+    --shadow-md: 0 4px 12px rgba(0,0,0,0.06);
+    --shadow-lg: 0 8px 24px rgba(0,0,0,0.08);
+
+    --space-xs: 0.5rem;
+    --space-sm: 0.75rem;
+    --space-md: 1.25rem;
+    --space-lg: 2rem;
+    --space-xl: 3rem;
+    --space-xxl: 4rem;
+
+    --transition: 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  /* ============================================================
+     Reset & Base
+     ============================================================ */
+  *, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    font-size: 16px;
+  }
+
+  body {
+    font-family: var(--font-body);
+    background: var(--bg-body);
+    color: var(--text-primary);
+    line-height: 1.7;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ============================================================
+     Layout
+     ============================================================ */
+  .container {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: var(--space-lg) var(--space-md);
+  }
+
+  /* ============================================================
+     Typography
+     ============================================================ */
+  h1, h2, h3, h4 {
+    font-weight: 700;
+    line-height: 1.3;
+    color: var(--text-primary);
+    margin-bottom: var(--space-sm);
+  }
+
+  h1 {
+    font-size: 2rem;
+    letter-spacing: -0.02em;
+    margin-bottom: var(--space-xs);
+  }
+
+  h2 {
+    font-size: 1.5rem;
+    margin-top: var(--space-xl);
+    padding-bottom: var(--space-xs);
+    border-bottom: 2px solid var(--border-color);
+  }
+
+  h3 {
+    font-size: 1.2rem;
+    margin-top: var(--space-lg);
+  }
+
+  h4 {
+    font-size: 1rem;
+    margin-top: var(--space-md);
+  }
+
+  p {
+    margin-bottom: var(--space-md);
+    color: var(--text-secondary);
+  }
+
+  a {
+    color: var(--text-link);
+    text-decoration: none;
+    border-bottom: 1px solid transparent;
+    transition: border-color var(--transition), color var(--transition);
+  }
+
+  a:hover {
+    color: var(--text-link-hover);
+    border-bottom-color: var(--text-link-hover);
+  }
+
+  ul, ol {
+    margin-bottom: var(--space-md);
+    padding-left: var(--space-lg);
+    color: var(--text-secondary);
+  }
+
+  li {
+    margin-bottom: var(--space-xs);
+  }
+
+  strong {
+    color: var(--text-primary);
+    font-weight: 600;
+  }
+
+  /* ============================================================
+     Header
+     ============================================================ */
+  .lesson-header {
+    background: var(--bg-card);
+    border-radius: var(--border-radius-lg);
+    padding: var(--space-xl);
+    margin-bottom: var(--space-xl);
+    box-shadow: var(--shadow-md);
+    border: 1px solid var(--border-color);
+  }
+
+  .lesson-meta {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+    margin-bottom: var(--space-sm);
+    flex-wrap: wrap;
+  }
+
+  .badge {
+    display: inline-block;
+    padding: 0.25rem 0.6rem;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    background: #1e1e2e;
+    color: #fff;
+  }
+
+  .badge--secondary {
+    background: #e0e7ff;
+    color: #3730a3;
+  }
+
+  .lesson-title {
+    font-size: 2.25rem;
+    margin-bottom: var(--space-md);
+  }
+
+  .lesson-summary {
+    background: #f8fafc;
+    border-left: 4px solid var(--text-link);
+    padding: var(--space-md);
+    border-radius: 0 var(--border-radius) var(--border-radius) 0;
+    margin-bottom: var(--space-md);
+  }
+
+  .lesson-summary ul {
+    margin-bottom: 0;
+    padding-left: var(--space-md);
+  }
+
+  .lesson-summary li {
+    margin-bottom: var(--space-xs);
+  }
+
+  .lesson-summary li:last-child {
+    margin-bottom: 0;
+  }
+
+  .lesson-context {
+    font-size: 0.9rem;
+    color: var(--text-muted);
+    margin-bottom: 0;
+  }
+
+  .lesson-context a {
+    color: var(--text-muted);
+    border-bottom: 1px solid var(--text-muted);
+  }
+
+  .lesson-context a:hover {
+    color: var(--text-link);
+    border-bottom-color: var(--text-link);
+  }
+
+  /* ============================================================
+     Sections
+     ============================================================ */
+  section {
+    margin-bottom: var(--space-xl);
+  }
+
+  /* ============================================================
+     Tables
+     ============================================================ */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: var(--space-lg);
+    font-size: 0.95rem;
+    background: var(--bg-card);
+    border-radius: var(--border-radius);
+    overflow: hidden;
+    box-shadow: var(--shadow-sm);
+    border: 1px solid var(--border-color);
+  }
+
+  thead {
+    background: var(--bg-table-header);
+  }
+
+  th {
+    text-align: left;
+    padding: var(--space-sm) var(--space-md);
+    font-weight: 600;
+    color: var(--text-primary);
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    border-bottom: 2px solid var(--border-color);
+  }
+
+  td {
+    padding: var(--space-sm) var(--space-md);
+    border-bottom: 1px solid var(--border-color);
+    color: var(--text-secondary);
+    vertical-align: top;
+  }
+
+  tbody tr:nth-child(even) {
+    background: var(--bg-table-row-alt);
+  }
+
+  tbody tr:last-child td {
+    border-bottom: none;
+  }
+
+  code {
+    font-family: var(--font-mono);
+    font-size: 0.9em;
+    background: var(--bg-inline);
+    padding: 0.15em 0.4em;
+    border-radius: 4px;
+    color: var(--text-primary);
+  }
+
+  /* ============================================================
+     Code Blocks
+     ============================================================ */
+  pre {
+    background: var(--bg-code);
+    color: var(--text-code);
+    padding: var(--space-md);
+    border-radius: var(--border-radius);
+    overflow-x: auto;
+    margin-bottom: var(--space-lg);
+    font-family: var(--font-mono);
+    font-size: 0.9rem;
+    line-height: 1.6;
+    box-shadow: var(--shadow-md);
+    position: relative;
+  }
+
+  pre code {
+    background: none;
+    padding: 0;
+    color: inherit;
+    font-size: inherit;
+  }
+
+  /* Syntax highlighting colors */
+  .token-keyword { color: #ff79c6; }
+  .token-function { color: #8be9fd; }
+  .token-string { color: #f1fa8c; }
+  .token-number { color: #bd93f9; }
+  .token-comment { color: #6272a4; font-style: italic; }
+  .token-operator { color: #ff79c6; }
+  .token-punctuation { color: #f8f8f2; }
+  .token-property { color: #50fa7b; }
+
+  /* ============================================================
+     Callouts
+     ============================================================ */
+  .callout {
+    background: var(--bg-callout);
+    border-left: 4px solid var(--bg-callout-border);
+    padding: var(--space-md);
+    border-radius: 0 var(--border-radius) var(--border-radius) 0;
+    margin-bottom: var(--space-lg);
+    font-size: 0.95rem;
+  }
+
+  .callout p:last-child {
+    margin-bottom: 0;
+  }
+
+  .callout strong {
+    color: #b28704;
+  }
+
+  /* ============================================================
+     Glossary / Funções JS
+     ============================================================ */
+  .glossary-box {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: var(--border-radius-lg);
+    padding: var(--space-md) var(--space-lg);
+    margin-bottom: var(--space-xl);
+  }
+  .glossary-box h4 {
+    margin-top: 0;
+    cursor: pointer;
+    user-select: none;
+  }
+  .glossary-box h4::after {
+    content: ' ▾';
+    font-size: 0.85rem;
+    color: var(--text-muted);
+  }
+  .glossary-box.collapsed h4::after {
+    content: ' ▸';
+  }
+  .glossary-content { display: block; }
+  .glossary-box.collapsed .glossary-content { display: none; }
+  .glossary-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; margin-bottom: 0; box-shadow: none; border: none; }
+  .glossary-table th { font-size: 0.78rem; padding: 0.4rem 0.6rem; }
+  .glossary-table td { padding: 0.35rem 0.6rem; vertical-align: top; }
+  .glossary-table code { font-size: 0.82rem; }
+  .func-sig { white-space: nowrap; }
+  .func-desc { min-width: 0; }
+
+  /* ============================================================
+     Growth Curve Visual (ASCII Art)
+     ============================================================ */
+  .growth-chart {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: var(--border-radius);
+    padding: var(--space-md);
+    margin-bottom: var(--space-lg);
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    line-height: 1.5;
+    overflow-x: auto;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .growth-chart pre {
+    background: none;
+    color: var(--text-primary);
+    padding: 0;
+    margin: 0;
+    box-shadow: none;
+    font-size: 0.85rem;
+  }
+
+  .growth-label {
+    display: inline-block;
+    width: 80px;
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+
+  .growth-bar {
+    display: inline-block;
+    height: 14px;
+    border-radius: 2px;
+    margin-right: 8px;
+    vertical-align: middle;
+  }
+
+  .bar-1 { background: #4caf50; width: 20px; }
+  .bar-log { background: #2196f3; width: 60px; }
+  .bar-n { background: #ff9800; width: 120px; }
+  .bar-nlog { background: #ff5722; width: 200px; }
+  .bar-n2 { background: #f44336; width: 380px; }
+
+  /* ============================================================
+     Diagrams
+     ============================================================ */
+  .diagram {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: var(--border-radius);
+    padding: var(--space-md);
+    margin-bottom: var(--space-lg);
+    text-align: center;
+    font-family: var(--font-mono);
+    font-size: 0.9rem;
+    line-height: 1.8;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .diagram-box {
+    display: inline-block;
+    padding: 0.5rem 1rem;
+    border: 2px solid var(--text-link);
+    border-radius: var(--border-radius);
+    margin: 0.25rem;
+    background: #eff6ff;
+    color: var(--text-primary);
+    font-weight: 600;
+  }
+
+  .diagram-arrow {
+    color: var(--text-muted);
+    font-size: 1.2rem;
+    margin: 0 0.5rem;
+  }
+
+  /* ============================================================
+     Quiz
+     ============================================================ */
+  .quiz-container {
+    background: var(--bg-card);
+    border-radius: var(--border-radius-lg);
+    padding: var(--space-xl);
+    box-shadow: var(--shadow-md);
+    border: 1px solid var(--border-color);
+  }
+
+  .quiz-question {
+    margin-bottom: var(--space-xl);
+    padding-bottom: var(--space-lg);
+    border-bottom: 1px solid var(--border-color);
+  }
+
+  .quiz-question:last-child {
+    border-bottom: none;
+    margin-bottom: 0;
+    padding-bottom: 0;
+  }
+
+  .question-number {
+    display: inline-block;
+    background: var(--text-link);
+    color: #fff;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    text-align: center;
+    line-height: 28px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    margin-right: var(--space-xs);
+  }
+
+  .question-text {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: var(--space-md);
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-xs);
+  }
+
+  .question-text pre {
+    margin-top: var(--space-sm);
+    margin-bottom: 0;
+  }
+
+  .options {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+    margin-bottom: var(--space-md);
+  }
+
+  .option-btn {
+    text-align: left;
+    padding: var(--space-sm) var(--space-md);
+    border: 2px solid var(--border-color);
+    border-radius: var(--border-radius);
+    background: var(--bg-card);
+    cursor: pointer;
+    font-family: var(--font-body);
+    font-size: 1rem;
+    color: var(--text-secondary);
+    transition: all var(--transition);
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+  }
+
+  .option-btn:hover:not(:disabled) {
+    border-color: var(--text-link);
+    background: #eff6ff;
+    transform: translateX(4px);
+  }
+
+  .option-btn:disabled {
+    cursor: default;
+    opacity: 0.9;
+  }
+
+  .option-btn.correct {
+    border-color: var(--bg-success-border);
+    background: var(--bg-success);
+    color: #1b5e20;
+  }
+
+  .option-btn.incorrect {
+    border-color: var(--bg-error-border);
+    background: var(--bg-error);
+    color: #b71c1c;
+  }
+
+  .option-letter {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    border: 2px solid var(--border-color);
+    font-weight: 700;
+    font-size: 0.85rem;
+    flex-shrink: 0;
+    color: var(--text-muted);
+  }
+
+  .option-btn.correct .option-letter {
+    border-color: var(--bg-success-border);
+    color: var(--bg-success-border);
+  }
+
+  .option-btn.incorrect .option-letter {
+    border-color: var(--bg-error-border);
+    color: var(--bg-error-border);
+  }
+
+  .explanation {
+    display: none;
+    background: #f0f9ff;
+    border-left: 4px solid var(--text-link);
+    padding: var(--space-md);
+    border-radius: 0 var(--border-radius) var(--border-radius) 0;
+    font-size: 0.95rem;
+    color: var(--text-secondary);
+    margin-top: var(--space-sm);
+    animation: fadeIn 0.3s ease;
+  }
+
+  .explanation.visible {
+    display: block;
+  }
+
+  .explanation strong {
+    color: var(--text-primary);
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .quiz-score {
+    text-align: center;
+    font-size: 1.2rem;
+    font-weight: 700;
+    padding: var(--space-md);
+    background: var(--bg-table-header);
+    border-radius: var(--border-radius);
+    margin-bottom: var(--space-md);
+  }
+
+  .quiz-score.hidden {
+    display: none;
+  }
+
+  .quiz-controls {
+    text-align: center;
+  }
+
+  .btn {
+    display: inline-block;
+    padding: var(--space-sm) var(--space-lg);
+    border-radius: var(--border-radius);
+    font-family: var(--font-body);
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    border: 2px solid transparent;
+    transition: all var(--transition);
+  }
+
+  .btn-primary {
+    background: var(--text-link);
+    color: #fff;
+    border-color: var(--text-link);
+  }
+
+  .btn-primary:hover {
+    background: var(--text-link-hover);
+    border-color: var(--text-link-hover);
+    transform: translateY(-1px);
+    box-shadow: var(--shadow-md);
+  }
+
+  .btn-primary:active {
+    transform: translateY(0);
+  }
+
+  /* ============================================================
+     Exercise
+     ============================================================ */
+  .exercise-step {
+    background: var(--bg-card);
+    border-radius: var(--border-radius);
+    padding: var(--space-md);
+    margin-bottom: var(--space-md);
+    border: 1px solid var(--border-color);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .exercise-step h4 {
+    margin-top: 0;
+    margin-bottom: var(--space-sm);
+    color: var(--text-link);
+  }
+
+  .try-it {
+    background: #f0fdf4;
+    border: 2px dashed #22c55e;
+    border-radius: var(--border-radius);
+    padding: var(--space-md);
+    margin-top: var(--space-lg);
+  }
+
+  .try-it h4 {
+    margin-top: 0;
+    color: #15803d;
+  }
+
+  .try-it p {
+    margin-bottom: var(--space-sm);
+  }
+
+  /* ============================================================
+     Wrap-up & Footer
+     ============================================================ */
+  .key-takeaways {
+    background: var(--bg-card);
+    border-radius: var(--border-radius-lg);
+    padding: var(--space-lg);
+    box-shadow: var(--shadow-sm);
+    border: 1px solid var(--border-color);
+  }
+
+  .key-takeaways ul {
+    margin-bottom: 0;
+  }
+
+  .next-lesson {
+    background: #eff6ff;
+    border-radius: var(--border-radius);
+    padding: var(--space-md);
+    margin-top: var(--space-lg);
+    text-align: center;
+  }
+
+  .next-lesson a {
+    font-weight: 600;
+  }
+
+  footer {
+    margin-top: var(--space-xxl);
+    padding-top: var(--space-lg);
+    border-top: 2px solid var(--border-color);
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 0.9rem;
+  }
+
+  footer a {
+    color: var(--text-muted);
+  }
+
+  /* ============================================================
+     Print Styles
+     ============================================================ */
+  @media print {
+    body {
+      background: #fff;
+      font-size: 12pt;
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 100%;
+      padding: 0;
+    }
+
+    .lesson-header,
+    .quiz-container,
+    .key-takeaways,
+    .exercise-step,
+    .diagram,
+    .growth-chart,
+    .callout {
+      box-shadow: none;
+      border: 1px solid #ccc;
+    }
+
+    pre {
+      background: #f5f5f5;
+      color: #000;
+      box-shadow: none;
+      border: 1px solid #ddd;
+      white-space: pre-wrap;
+      word-wrap: break-word;
+    }
+
+    .option-btn {
+      border: 1px solid #ccc;
+      background: #fff;
+    }
+
+    .explanation {
+      display: block !important;
+      border: 1px solid #ccc;
+      background: #f9f9f9;
+    }
+
+    .btn,
+    .quiz-controls {
+      display: none;
+    }
+
+    h2 {
+      page-break-after: avoid;
+    }
+
+    .quiz-question {
+      page-break-inside: avoid;
+    }
+
+    a {
+      color: #000;
+      text-decoration: underline;
+    }
+
+    a[href]::after {
+      content: " (" attr(href) ")";
+      font-size: 0.8em;
+      color: #666;
+    }
+  }
+
+  /* ============================================================
+     Responsive
+     ============================================================ */
+  @media (max-width: 640px) {
+    .lesson-title {
+      font-size: 1.6rem;
+    }
+
+    h2 {
+      font-size: 1.25rem;
+    }
+
+    .container {
+      padding: var(--space-md);
+    }
+
+    .lesson-header {
+      padding: var(--space-lg);
+    }
+
+    .bar-n2 {
+      width: 200px;
+    }
+
+    .bar-nlog {
+      width: 120px;
+    }
+
+    .bar-n {
+      width: 80px;
+    }
+  }</style>
+</head>
+<body>
+<div class="container">
+  <header class="lesson-header">
+    <div class="lesson-meta"><span class="badge ">Lição 0040</span><span class="badge badge--secondary">~1 hora</span><span class="badge badge--secondary">Fase 5: Auth</span></div>
+    <h1 class="lesson-title">OAuth 2.0 — Authorization Code & PKCE — Authorization Code Flow, PKCE para SPAs, Scopes e Token Introspection</h1>
+    <div class="lesson-summary"><ul><li><strong>OAuth 2.0:</strong> Protocolo de autorização que permite acesso delegado sem compartilhar credenciais.</li><li><strong>Authorization Code Flow:</strong> O mais seguro — código temporário trocado por tokens no backend.</li><li><strong>PKCE (Proof Key for Code Exchange):</strong> Extensão para SPAs e mobile — code challenge + verifier.</li><li><strong>Scopes:</strong> Permissões granulares que o cliente solicita (ex: read:orders, write:profile).</li><li><strong>Token Introspection:</strong> Endpoint para verificar se um token ainda é válido.</li></ul></div>
+    <p class="lesson-context">Esta lição faz parte da Fase 5: Auth. Pré-requisito: Lição 0039 (JWT).</p>
+  </header>
+  <div class="glossary-box" id="glossary"><h4 onclick="document.getElementById('glossary').classList.toggle('collapsed')">📖 Glossário</h4><div class="glossary-content"><p style="margin-bottom:0.5rem;font-size:0.9rem;color:var(--text-muted);">Clique no título para expandir/recolher.</p><table class="glossary-table"><thead><tr><th>Termo</th><th>Significado</th></tr></thead><tbody><tr><td class="func-sig"><code>OAuth 2.0</code></td><td class="func-desc">Protocolo de autorização que permite que aplicações obtenham acesso limitado a recursos em nome do usuário.</td></tr><tr><td class="func-sig"><code>Authorization Code</code></td><td class="func-desc">Código temporário (curta duração) retornado após o usuário autorizar o acesso. Trocado por tokens no backend.</td></tr><tr><td class="func-sig"><code>PKCE</code></td><td class="func-desc">Proof Key for Code Exchange — extensão que previne interceptação do authorization code em SPAs e apps mobile.</td></tr><tr><td class="func-sig"><code>Code Challenge</code></td><td class="func-desc">Hash do code verifier (SHA256) enviado na requisição inicial para vincular à troca do código.</td></tr><tr><td class="func-sig"><code>Scope</code></td><td class="func-desc">String que define o nível de acesso solicitado. Ex: "read:users write:posts".</td></tr><tr><td class="func-sig"><code>Token Introspection</code></td><td class="func-desc">Endpoint padronizado (RFC 7662) para verificar se um token está ativo e suas claims.</td></tr><tr><td class="func-sig"><code>Client ID / Client Secret</code></td><td class="func-desc">Identificador público e chave secreta da aplicação cliente registrada no servidor OAuth.</td></tr></tbody></table></div></div>
+  <section id="sec1"><h2>1. OAuth 2.0 — Authorization Code Flow</h2><p>O <strong>Authorization Code Flow</strong> é o fluxo mais seguro do OAuth 2.0. O cliente nunca vê o token diretamente — ele recebe um código temporário que é trocado por tokens no backend.</p>
+<pre><code>// Fluxo simplificado:
+// 1. Usuário clica "Login com Google"
+// 2. Browser redireciona para /authorize?client_id=...&redirect_uri=...&scope=...
+// 3. Usuário autoriza no Google
+// 4. Google redireciona para redirect_uri?code=ABC123
+// 5. Backend troca code por access_token + refresh_token (requisição server-to-server)
+// 6. Backend usa access_token para chamar APIs
+
+// Implementação do passo 5 (troca do código) no backend:
+const axios = require('axios');
+
+async function exchangeCode(code, codeVerifier) {
+  const tokenResponse = await axios.post('https://oauth2.googleapis.com/token', {
+    code,
+    client_id: process.env.GOOGLE_CLIENT_ID,
+    client_secret: process.env.GOOGLE_CLIENT_SECRET,
+    redirect_uri: 'https://meusite.com/auth/callback',
+    grant_type: 'authorization_code',
+    code_verifier: codeVerifier // PKCE
+  });
+
+  const { access_token, refresh_token, id_token, expires_in } = tokenResponse.data;
+
+  // Decodifica id_token (JWT) para obter dados do usuário
+  const userInfo = jwt.decode(id_token);
+  return { accessToken: access_token, refreshToken: refresh_token, user: userInfo };
+}</code></pre>
+<p><strong>Redirect URI</strong> deve ser validada exatamente — uma das vulnerabilidades mais comuns em implementações OAuth.</p></section>
+<section id="sec2"><h2>2. PKCE — Protegendo SPAs e Mobile</h2><p><strong>PKCE (Proof Key for Code Exchange)</strong> foi criado porque SPAs (React, Vue) e apps mobile não conseguem manter um client_secret secreto. Em vez disso, usam um <strong>code verifier</strong> (string aleatória) e um <strong>code challenge</strong> (hash do verifier).</p>
+<pre><code>// Cliente (SPA) — gera code verifier e challenge
+// Usando crypto síncrono no navegador ou Node.js
+const crypto = require('crypto');
+
+function base64URLEncode(str) {
+  return str.toString('base64')
+    .replace(/=/g, '')
+    .replace(/\+/g, '-')
+    .replace(/\//g, '_');
+}
+
+function generateCodeVerifier() {
+  const buffer = crypto.randomBytes(32);
+  return base64URLEncode(buffer);
+}
+
+function generateCodeChallenge(verifier) {
+  const hash = crypto.createHash('sha256').update(verifier).digest();
+  return base64URLEncode(hash);
+}
+
+// Fluxo completo PKCE:
+// 1. SPA gera code_verifier (aleatório de 43-128 chars)
+// 2. SPA calcula code_challenge = base64URL(sha256(code_verifier))
+// 3. SPA redireciona para /authorize?response_type=code&code_challenge=...&code_challenge_method=S256
+// 4. Após autorização, servidor redireciona com code
+// 5. SPA envia code + code_verifier para seu backend
+// 6. Backend troca code + code_verifier por tokens na autorizadora
+
+// Backend — valida o code_verifier na troca:
+async function exchangeWithPKCE(code, codeVerifier) {
+  const response = await axios.post('https://oauth2.server.com/token', {
+    grant_type: 'authorization_code',
+    code,
+    code_verifier: codeVerifier,
+    client_id: process.env.CLIENT_ID,
+    redirect_uri: process.env.REDIRECT_URI
+  });
+  return response.data;
+}
+// Se o code_verifier não corresponder ao code_challenge original, a troca é rejeitada.</code></pre></section>
+<section id="sec3"><h2>3. Scopes & Token Introspection</h2><p><strong>Scopes</strong> definem permissões granulares. O cliente solicita apenas os scopes necessários, e o servidor OAuth apresenta ao usuário uma tela de consentimento com esses scopes.</p>
+<pre><code>// Scopes comuns:
+// read:users    — ler dados do perfil
+// write:posts   — criar/editar posts
+// read:orders   — ler pedidos
+// openid        — openid connect (autenticação)
+// email         — acesso ao email do usuário
+// offline_access — obter refresh token
+
+// Exemplo de URL de autorização com scopes
+const authUrl = new URL('https://accounts.google.com/o/oauth2/v2/auth');
+authUrl.searchParams.set('client_id', process.env.GOOGLE_CLIENT_ID);
+authUrl.searchParams.set('redirect_uri', 'https://meusite.com/auth/callback');
+authUrl.searchParams.set('response_type', 'code');
+authUrl.searchParams.set('scope', 'openid email profile');
+authUrl.searchParams.set('access_type', 'offline'); // para refresh token
+authUrl.searchParams.set('state', csrfToken); // proteção CSRF
+// Redireciona o usuário: res.redirect(authUrl.toString());
+
+// Token Introspection — verificar se um token ainda é válido
+// Endpoint protegido do servidor de autorização (precisa de auth)
+async function introspectToken(accessToken) {
+  const response = await axios.post('https://oauth2.server.com/introspect', {
+    token: accessToken,
+    token_type_hint: 'access_token'
+  }, {
+    auth: {
+      username: process.env.CLIENT_ID,
+      password: process.env.CLIENT_SECRET
+    }
+  });
+
+  // Resposta: { active: true, sub: "user123", scope: "read:users email", ... }
+  return response.data;
+}
+
+// Middleware que verifica scopes específicos
+function requireScope(scope) {
+  return (req, res, next) => {
+    const tokenScopes = req.user.scope?.split(' ') || [];
+    if (!tokenScopes.includes(scope)) {
+      return res.status(403).json({ error: `Scope '${scope}' não autorizado` });
+    }
+    next();
+  };
+}
+// Uso: router.delete('/posts/:id', authenticateToken, requireScope('write:posts'), handler);</code></pre></section>
+  <section id="quiz"><h2>Quiz — Teste seus conhecimentos</h2>
+    <div class="quiz-container"><div id="quiz-content">
+    <div class="quiz-question" data-question="1">
+      <div class="question-text"><span class="question-number">1</span><span>Por que o Authorization Code Flow é mais seguro que Implicit Flow?</span></div>
+      
+      <div class="options"><button class="option-btn" data-correct="true"><span class="option-letter">A</span><span>Porque o token nunca é exposto no navegador — é trocado server-to-server</span></button><button class="option-btn" data-correct="false"><span class="option-letter">B</span><span>Porque usa criptografia AES</span></button><button class="option-btn" data-correct="false"><span class="option-letter">C</span><span>Porque não precisa de redirect URI</span></button><button class="option-btn" data-correct="false"><span class="option-letter">D</span><span>Porque é o único fluxo suportado pelo Google</span></button></div>
+      <div class="explanation"><strong>A.</strong> No Authorization Code Flow, o access token é obtido em uma chamada server-to-server, nunca passando pelo navegador do usuário. Isso elimina o risco de interceptação no lado do cliente.</div>
+    </div>
+    <div class="quiz-question" data-question="2">
+      <div class="question-text"><span class="question-number">2</span><span>O que PKCE adiciona ao Authorization Code Flow?</span></div>
+      
+      <div class="options"><button class="option-btn" data-correct="false"><span class="option-letter">A</span><span>Criptografia do token</span></button><button class="option-btn" data-correct="true"><span class="option-letter">B</span><span>Um code verifier + challenge que vincula a requisição inicial à troca do código</span></button><button class="option-btn" data-correct="false"><span class="option-letter">C</span><span>Um segundo fator de autenticação</span></button><button class="option-btn" data-correct="false"><span class="option-letter">D</span><span>Compressão do código</span></button></div>
+      <div class="explanation"><strong>B.</strong> PKCE adiciona um code verifier (segredo temporário) e um code challenge (hash). O servidor OAuth verifica se o verifier corresponde ao challenge na troca, prevenindo interceptação do código.</div>
+    </div>
+    <div class="quiz-question" data-question="3">
+      <div class="question-text"><span class="question-number">3</span><span>Para que serve o parâmetro state no OAuth?</span></div>
+      
+      <div class="options"><button class="option-btn" data-correct="false"><span class="option-letter">A</span><span>Indicar o estado civil do usuário</span></button><button class="option-btn" data-correct="true"><span class="option-letter">B</span><span>Proteger contra CSRF — vincula a requisição inicial ao callback</span></button><button class="option-btn" data-correct="false"><span class="option-letter">C</span><span>Definir o escopo de acesso</span></button><button class="option-btn" data-correct="false"><span class="option-letter">D</span><span>Criptografar o authorization code</span></button></div>
+      <div class="explanation"><strong>B.</strong> O parâmetro state é um token anti-CSRF. O cliente gera um valor único e o verifica no callback. Se não corresponder, rejeita — prevenindo ataques de falsificação de requisição.</div>
+    </div></div>
+      <div class="quiz-score hidden" id="quiz-score">Pontuação: <span id="score-correct">0</span> / <span id="score-total">3</span> corretas</div>
+      <div class="quiz-controls"><button class="btn btn-primary" id="btn-restart" style="display:none;">Reiniciar Quiz</button></div>
+    </div>
+  </section>
+  <section id="exercise"><h2>Exercício Prático — Cliente OAuth 2.0 com PKCE</h2><p>Implemente o fluxo completo de login com Google/GitHub usando Authorization Code + PKCE.</p><div class="exercise-step"><h4>Cliente OAuth com PKCE em Node.js</h4><p>Implemente as rotas de login, callback e troca de código com code verifier.</p><pre><code>const crypto = require('crypto');
+const axios = require('axios');
+const router = require('express').Router();
+
+// Helpers PKCE
+function base64URLEncode(buf) {
+  return buf.toString('base64url');
+}
+function generateCodeVerifier() {
+  return base64URLEncode(crypto.randomBytes(32));
+}
+function generateCodeChallenge(verifier) {
+  return base64URLEncode(crypto.createHash('sha256').update(verifier).digest());
+}
+
+// Rota GET /auth/login — redireciona para autorização
+router.get('/login', (req, res) => {
+  const codeVerifier = generateCodeVerifier();
+  const codeChallenge = generateCodeChallenge(codeVerifier);
+  const state = base64URLEncode(crypto.randomBytes(16));
+
+  // Armazena na sessão para verificar no callback
+  req.session.oauthState = state;
+  req.session.codeVerifier = codeVerifier;
+
+  const authUrl = new URL('https://github.com/login/oauth/authorize');
+  authUrl.searchParams.set('client_id', process.env.GITHUB_CLIENT_ID);
+  authUrl.searchParams.set('redirect_uri', 'http://localhost:3000/auth/callback');
+  authUrl.searchParams.set('response_type', 'code');
+  authUrl.searchParams.set('state', state);
+  authUrl.searchParams.set('scope', 'read:user user:email');
+
+  res.redirect(authUrl.toString());
+});
+
+// Rota GET /auth/callback — recebe o código e troca por tokens
+router.get('/callback', async (req, res) => {
+  const { code, state } = req.query;
+
+  // Verifica state (CSRF)
+  if (state !== req.session.oauthState) {
+    return res.status(403).json({ error: 'State inválido — possível ataque CSRF' });
+  }
+
+  try {
+    // Troca code + code_verifier por tokens
+    const tokenResponse = await axios.post('https://github.com/login/oauth/access_token', {
+      client_id: process.env.GITHUB_CLIENT_ID,
+      client_secret: process.env.GITHUB_CLIENT_SECRET,
+      code,
+      redirect_uri: 'http://localhost:3000/auth/callback',
+      code_verifier: req.session.codeVerifier
+    }, {
+      headers: { Accept: 'application/json' }
+    });
+
+    const { access_token } = tokenResponse.data;
+
+    // Busca dados do usuário
+    const userResponse = await axios.get('https://api.github.com/user', {
+      headers: { Authorization: `Bearer ${access_token}` }
+    });
+
+    const user = userResponse.data;
+    // Cria/atualiza usuário no banco e gera sessão/JWT próprio
+    res.json({ message: 'Login OAuth realizado!', name: user.name, email: user.email });
+  } catch (err) {
+    res.status(500).json({ error: 'Falha na autenticação OAuth' });
+  }
+});</code></pre></div></section>
+  <section id="wrapup"><h2>Resumo e Próximos Passos</h2>
+    <div class="key-takeaways"><ul><li><strong>OAuth 2.0 é um protocolo de autorização, não autenticação.</strong> Para autenticação, use OpenID Connect (OIDC) em cima do OAuth.</li><li><strong>Prefira sempre Authorization Code + PKCE</strong> para SPAs e mobile — nunca Implicit Flow (depreciado).</li><li><strong>Sempre valide state</strong> para prevenir CSRF no callback OAuth.</li><li><strong>Scopes granulares</strong> seguem o princípio do menor privilégio: solicite apenas o necessário.</li></ul></div>
+    <div class="next-lesson"><p style="margin-bottom:var(--space-xs);"><strong>Próxima lição:</strong> <a href="0041-password-hashing.html">Lição 0041 — Password Hashing — Bcrypt, Argon2 & RBAC</a></p><p style="margin-bottom:0;font-size:0.9rem;color:var(--text-muted);">Bcrypt vs Argon2, salt/pepper/work factor, e RBAC middleware para controle de acesso.</p></div>
+    <div class="callout" style="margin-top:var(--space-lg);"><p><strong>💬 Dúvidas?</strong> Se algo não ficou claro, pergunte! O agente é seu professor.</p></div>
+  </section>
+  <footer><p><strong>Lição 0040</strong> — OAuth 2.0 — Authorization Code & PKCE</p><p>Atualizado em <time datetime="2026-06-11">11 de Junho de 2026</time></p></footer>
+</div>
+<script>
+(function() {
+  const questions = document.querySelectorAll('.quiz-question');
+  const scoreEl = document.getElementById('quiz-score');
+  const scoreCorrectEl = document.getElementById('score-correct');
+  const scoreTotalEl = document.getElementById('score-total');
+  const restartBtn = document.getElementById('btn-restart');
+
+  let answered = new Set();
+  let correctCount = 0;
+
+  function updateScore() {
+    const total = questions.length;
+    scoreCorrectEl.textContent = correctCount;
+    scoreTotalEl.textContent = total;
+
+    if (answered.size === total) {
+      scoreEl.classList.remove('hidden');
+      restartBtn.style.display = 'inline-block';
+    }
+  }
+
+  function handleOptionClick(btn, questionEl) {
+    if (btn.disabled) return;
+
+    const qId = questionEl.dataset.question;
+    if (answered.has(qId)) return;
+    answered.add(qId);
+
+    const isCorrect = btn.dataset.correct === 'true';
+    const allButtons = questionEl.querySelectorAll('.option-btn');
+    const explanation = questionEl.querySelector('.explanation');
+
+    // Disable all buttons for this question
+    allButtons.forEach(b => {
+      b.disabled = true;
+      const bCorrect = b.dataset.correct === 'true';
+      if (bCorrect) {
+        b.classList.add('correct');
+      } else if (b === btn && !isCorrect) {
+        b.classList.add('incorrect');
+      }
+    });
+
+    if (isCorrect) {
+      correctCount++;
+    }
+
+    // Show explanation
+    explanation.classList.add('visible');
+
+    updateScore();
+  }
+
+  function resetQuiz() {
+    answered.clear();
+    correctCount = 0;
+    scoreEl.classList.add('hidden');
+    restartBtn.style.display = 'none';
+
+    questions.forEach(q => {
+      const buttons = q.querySelectorAll('.option-btn');
+      const explanation = q.querySelector('.explanation');
+
+      buttons.forEach(b => {
+        b.disabled = false;
+        b.classList.remove('correct', 'incorrect');
+      });
+
+      explanation.classList.remove('visible');
+    });
+  }
+
+  // Attach listeners
+  questions.forEach(q => {
+    const buttons = q.querySelectorAll('.option-btn');
+    buttons.forEach(btn => {
+      btn.addEventListener('click', () => handleOptionClick(btn, q));
+    });
+  });
+
+  restartBtn.addEventListener('click', resetQuiz);
+
+  // Initialize score total
+  scoreTotalEl.textContent = questions.length;
+})();
+</script>
+</body>
+</html>

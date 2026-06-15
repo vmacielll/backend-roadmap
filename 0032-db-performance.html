@@ -1,0 +1,1055 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lição 0032 — Performance de Banco - EXPLAIN e N+1</title>
+<style>/* ============================================================
+     CSS Variables & Theme
+     ============================================================ */
+  :root {
+    --bg-body: #fafafa;
+    --bg-card: #ffffff;
+    --bg-code: #1e1e2e;
+    --bg-inline: #f3f4f6;
+    --bg-callout: #fff8e1;
+    --bg-callout-border: #ffcc02;
+    --bg-success: #e8f5e9;
+    --bg-success-border: #4caf50;
+    --bg-error: #ffebee;
+    --bg-error-border: #f44336;
+    --bg-table-header: #f5f5f5;
+    --bg-table-row-alt: #fafafa;
+
+    --text-primary: #1a1a2e;
+    --text-secondary: #4a4a6a;
+    --text-muted: #6b6b8a;
+    --text-code: #e0e0e0;
+    --text-link: #2563eb;
+    --text-link-hover: #1d4ed8;
+
+    --border-color: #e5e7eb;
+    --border-radius: 8px;
+    --border-radius-lg: 12px;
+
+    --font-body: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --font-mono: "SF Mono", "Fira Code", "Cascadia Code", "Consolas", "Monaco", monospace;
+
+    --shadow-sm: 0 1px 2px rgba(0,0,0,0.04);
+    --shadow-md: 0 4px 12px rgba(0,0,0,0.06);
+    --shadow-lg: 0 8px 24px rgba(0,0,0,0.08);
+
+    --space-xs: 0.5rem;
+    --space-sm: 0.75rem;
+    --space-md: 1.25rem;
+    --space-lg: 2rem;
+    --space-xl: 3rem;
+    --space-xxl: 4rem;
+
+    --transition: 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  /* ============================================================
+     Reset & Base
+     ============================================================ */
+  *, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    font-size: 16px;
+  }
+
+  body {
+    font-family: var(--font-body);
+    background: var(--bg-body);
+    color: var(--text-primary);
+    line-height: 1.7;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ============================================================
+     Layout
+     ============================================================ */
+  .container {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: var(--space-lg) var(--space-md);
+  }
+
+  /* ============================================================
+     Typography
+     ============================================================ */
+  h1, h2, h3, h4 {
+    font-weight: 700;
+    line-height: 1.3;
+    color: var(--text-primary);
+    margin-bottom: var(--space-sm);
+  }
+
+  h1 {
+    font-size: 2rem;
+    letter-spacing: -0.02em;
+    margin-bottom: var(--space-xs);
+  }
+
+  h2 {
+    font-size: 1.5rem;
+    margin-top: var(--space-xl);
+    padding-bottom: var(--space-xs);
+    border-bottom: 2px solid var(--border-color);
+  }
+
+  h3 {
+    font-size: 1.2rem;
+    margin-top: var(--space-lg);
+  }
+
+  h4 {
+    font-size: 1rem;
+    margin-top: var(--space-md);
+  }
+
+  p {
+    margin-bottom: var(--space-md);
+    color: var(--text-secondary);
+  }
+
+  a {
+    color: var(--text-link);
+    text-decoration: none;
+    border-bottom: 1px solid transparent;
+    transition: border-color var(--transition), color var(--transition);
+  }
+
+  a:hover {
+    color: var(--text-link-hover);
+    border-bottom-color: var(--text-link-hover);
+  }
+
+  ul, ol {
+    margin-bottom: var(--space-md);
+    padding-left: var(--space-lg);
+    color: var(--text-secondary);
+  }
+
+  li {
+    margin-bottom: var(--space-xs);
+  }
+
+  strong {
+    color: var(--text-primary);
+    font-weight: 600;
+  }
+
+  /* ============================================================
+     Header
+     ============================================================ */
+  .lesson-header {
+    background: var(--bg-card);
+    border-radius: var(--border-radius-lg);
+    padding: var(--space-xl);
+    margin-bottom: var(--space-xl);
+    box-shadow: var(--shadow-md);
+    border: 1px solid var(--border-color);
+  }
+
+  .lesson-meta {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+    margin-bottom: var(--space-sm);
+    flex-wrap: wrap;
+  }
+
+  .badge {
+    display: inline-block;
+    padding: 0.25rem 0.6rem;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    background: #1e1e2e;
+    color: #fff;
+  }
+
+  .badge--secondary {
+    background: #e0e7ff;
+    color: #3730a3;
+  }
+
+  .lesson-title {
+    font-size: 2.25rem;
+    margin-bottom: var(--space-md);
+  }
+
+  .lesson-summary {
+    background: #f8fafc;
+    border-left: 4px solid var(--text-link);
+    padding: var(--space-md);
+    border-radius: 0 var(--border-radius) var(--border-radius) 0;
+    margin-bottom: var(--space-md);
+  }
+
+  .lesson-summary ul {
+    margin-bottom: 0;
+    padding-left: var(--space-md);
+  }
+
+  .lesson-summary li {
+    margin-bottom: var(--space-xs);
+  }
+
+  .lesson-summary li:last-child {
+    margin-bottom: 0;
+  }
+
+  .lesson-context {
+    font-size: 0.9rem;
+    color: var(--text-muted);
+    margin-bottom: 0;
+  }
+
+  .lesson-context a {
+    color: var(--text-muted);
+    border-bottom: 1px solid var(--text-muted);
+  }
+
+  .lesson-context a:hover {
+    color: var(--text-link);
+    border-bottom-color: var(--text-link);
+  }
+
+  /* ============================================================
+     Sections
+     ============================================================ */
+  section {
+    margin-bottom: var(--space-xl);
+  }
+
+  /* ============================================================
+     Tables
+     ============================================================ */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: var(--space-lg);
+    font-size: 0.95rem;
+    background: var(--bg-card);
+    border-radius: var(--border-radius);
+    overflow: hidden;
+    box-shadow: var(--shadow-sm);
+    border: 1px solid var(--border-color);
+  }
+
+  thead {
+    background: var(--bg-table-header);
+  }
+
+  th {
+    text-align: left;
+    padding: var(--space-sm) var(--space-md);
+    font-weight: 600;
+    color: var(--text-primary);
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    border-bottom: 2px solid var(--border-color);
+  }
+
+  td {
+    padding: var(--space-sm) var(--space-md);
+    border-bottom: 1px solid var(--border-color);
+    color: var(--text-secondary);
+    vertical-align: top;
+  }
+
+  tbody tr:nth-child(even) {
+    background: var(--bg-table-row-alt);
+  }
+
+  tbody tr:last-child td {
+    border-bottom: none;
+  }
+
+  code {
+    font-family: var(--font-mono);
+    font-size: 0.9em;
+    background: var(--bg-inline);
+    padding: 0.15em 0.4em;
+    border-radius: 4px;
+    color: var(--text-primary);
+  }
+
+  /* ============================================================
+     Code Blocks
+     ============================================================ */
+  pre {
+    background: var(--bg-code);
+    color: var(--text-code);
+    padding: var(--space-md);
+    border-radius: var(--border-radius);
+    overflow-x: auto;
+    margin-bottom: var(--space-lg);
+    font-family: var(--font-mono);
+    font-size: 0.9rem;
+    line-height: 1.6;
+    box-shadow: var(--shadow-md);
+    position: relative;
+  }
+
+  pre code {
+    background: none;
+    padding: 0;
+    color: inherit;
+    font-size: inherit;
+  }
+
+  /* Syntax highlighting colors */
+  .token-keyword { color: #ff79c6; }
+  .token-function { color: #8be9fd; }
+  .token-string { color: #f1fa8c; }
+  .token-number { color: #bd93f9; }
+  .token-comment { color: #6272a4; font-style: italic; }
+  .token-operator { color: #ff79c6; }
+  .token-punctuation { color: #f8f8f2; }
+  .token-property { color: #50fa7b; }
+
+  /* ============================================================
+     Callouts
+     ============================================================ */
+  .callout {
+    background: var(--bg-callout);
+    border-left: 4px solid var(--bg-callout-border);
+    padding: var(--space-md);
+    border-radius: 0 var(--border-radius) var(--border-radius) 0;
+    margin-bottom: var(--space-lg);
+    font-size: 0.95rem;
+  }
+
+  .callout p:last-child {
+    margin-bottom: 0;
+  }
+
+  .callout strong {
+    color: #b28704;
+  }
+
+  /* ============================================================
+     Glossary / Funções JS
+     ============================================================ */
+  .glossary-box {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: var(--border-radius-lg);
+    padding: var(--space-md) var(--space-lg);
+    margin-bottom: var(--space-xl);
+  }
+  .glossary-box h4 {
+    margin-top: 0;
+    cursor: pointer;
+    user-select: none;
+  }
+  .glossary-box h4::after {
+    content: ' ▾';
+    font-size: 0.85rem;
+    color: var(--text-muted);
+  }
+  .glossary-box.collapsed h4::after {
+    content: ' ▸';
+  }
+  .glossary-content { display: block; }
+  .glossary-box.collapsed .glossary-content { display: none; }
+  .glossary-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; margin-bottom: 0; box-shadow: none; border: none; }
+  .glossary-table th { font-size: 0.78rem; padding: 0.4rem 0.6rem; }
+  .glossary-table td { padding: 0.35rem 0.6rem; vertical-align: top; }
+  .glossary-table code { font-size: 0.82rem; }
+  .func-sig { white-space: nowrap; }
+  .func-desc { min-width: 0; }
+
+  /* ============================================================
+     Growth Curve Visual (ASCII Art)
+     ============================================================ */
+  .growth-chart {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: var(--border-radius);
+    padding: var(--space-md);
+    margin-bottom: var(--space-lg);
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    line-height: 1.5;
+    overflow-x: auto;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .growth-chart pre {
+    background: none;
+    color: var(--text-primary);
+    padding: 0;
+    margin: 0;
+    box-shadow: none;
+    font-size: 0.85rem;
+  }
+
+  .growth-label {
+    display: inline-block;
+    width: 80px;
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+
+  .growth-bar {
+    display: inline-block;
+    height: 14px;
+    border-radius: 2px;
+    margin-right: 8px;
+    vertical-align: middle;
+  }
+
+  .bar-1 { background: #4caf50; width: 20px; }
+  .bar-log { background: #2196f3; width: 60px; }
+  .bar-n { background: #ff9800; width: 120px; }
+  .bar-nlog { background: #ff5722; width: 200px; }
+  .bar-n2 { background: #f44336; width: 380px; }
+
+  /* ============================================================
+     Diagrams
+     ============================================================ */
+  .diagram {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: var(--border-radius);
+    padding: var(--space-md);
+    margin-bottom: var(--space-lg);
+    text-align: center;
+    font-family: var(--font-mono);
+    font-size: 0.9rem;
+    line-height: 1.8;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .diagram-box {
+    display: inline-block;
+    padding: 0.5rem 1rem;
+    border: 2px solid var(--text-link);
+    border-radius: var(--border-radius);
+    margin: 0.25rem;
+    background: #eff6ff;
+    color: var(--text-primary);
+    font-weight: 600;
+  }
+
+  .diagram-arrow {
+    color: var(--text-muted);
+    font-size: 1.2rem;
+    margin: 0 0.5rem;
+  }
+
+  /* ============================================================
+     Quiz
+     ============================================================ */
+  .quiz-container {
+    background: var(--bg-card);
+    border-radius: var(--border-radius-lg);
+    padding: var(--space-xl);
+    box-shadow: var(--shadow-md);
+    border: 1px solid var(--border-color);
+  }
+
+  .quiz-question {
+    margin-bottom: var(--space-xl);
+    padding-bottom: var(--space-lg);
+    border-bottom: 1px solid var(--border-color);
+  }
+
+  .quiz-question:last-child {
+    border-bottom: none;
+    margin-bottom: 0;
+    padding-bottom: 0;
+  }
+
+  .question-number {
+    display: inline-block;
+    background: var(--text-link);
+    color: #fff;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    text-align: center;
+    line-height: 28px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    margin-right: var(--space-xs);
+  }
+
+  .question-text {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: var(--space-md);
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-xs);
+  }
+
+  .question-text pre {
+    margin-top: var(--space-sm);
+    margin-bottom: 0;
+  }
+
+  .options {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+    margin-bottom: var(--space-md);
+  }
+
+  .option-btn {
+    text-align: left;
+    padding: var(--space-sm) var(--space-md);
+    border: 2px solid var(--border-color);
+    border-radius: var(--border-radius);
+    background: var(--bg-card);
+    cursor: pointer;
+    font-family: var(--font-body);
+    font-size: 1rem;
+    color: var(--text-secondary);
+    transition: all var(--transition);
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+  }
+
+  .option-btn:hover:not(:disabled) {
+    border-color: var(--text-link);
+    background: #eff6ff;
+    transform: translateX(4px);
+  }
+
+  .option-btn:disabled {
+    cursor: default;
+    opacity: 0.9;
+  }
+
+  .option-btn.correct {
+    border-color: var(--bg-success-border);
+    background: var(--bg-success);
+    color: #1b5e20;
+  }
+
+  .option-btn.incorrect {
+    border-color: var(--bg-error-border);
+    background: var(--bg-error);
+    color: #b71c1c;
+  }
+
+  .option-letter {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    border: 2px solid var(--border-color);
+    font-weight: 700;
+    font-size: 0.85rem;
+    flex-shrink: 0;
+    color: var(--text-muted);
+  }
+
+  .option-btn.correct .option-letter {
+    border-color: var(--bg-success-border);
+    color: var(--bg-success-border);
+  }
+
+  .option-btn.incorrect .option-letter {
+    border-color: var(--bg-error-border);
+    color: var(--bg-error-border);
+  }
+
+  .explanation {
+    display: none;
+    background: #f0f9ff;
+    border-left: 4px solid var(--text-link);
+    padding: var(--space-md);
+    border-radius: 0 var(--border-radius) var(--border-radius) 0;
+    font-size: 0.95rem;
+    color: var(--text-secondary);
+    margin-top: var(--space-sm);
+    animation: fadeIn 0.3s ease;
+  }
+
+  .explanation.visible {
+    display: block;
+  }
+
+  .explanation strong {
+    color: var(--text-primary);
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .quiz-score {
+    text-align: center;
+    font-size: 1.2rem;
+    font-weight: 700;
+    padding: var(--space-md);
+    background: var(--bg-table-header);
+    border-radius: var(--border-radius);
+    margin-bottom: var(--space-md);
+  }
+
+  .quiz-score.hidden {
+    display: none;
+  }
+
+  .quiz-controls {
+    text-align: center;
+  }
+
+  .btn {
+    display: inline-block;
+    padding: var(--space-sm) var(--space-lg);
+    border-radius: var(--border-radius);
+    font-family: var(--font-body);
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    border: 2px solid transparent;
+    transition: all var(--transition);
+  }
+
+  .btn-primary {
+    background: var(--text-link);
+    color: #fff;
+    border-color: var(--text-link);
+  }
+
+  .btn-primary:hover {
+    background: var(--text-link-hover);
+    border-color: var(--text-link-hover);
+    transform: translateY(-1px);
+    box-shadow: var(--shadow-md);
+  }
+
+  .btn-primary:active {
+    transform: translateY(0);
+  }
+
+  /* ============================================================
+     Exercise
+     ============================================================ */
+  .exercise-step {
+    background: var(--bg-card);
+    border-radius: var(--border-radius);
+    padding: var(--space-md);
+    margin-bottom: var(--space-md);
+    border: 1px solid var(--border-color);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .exercise-step h4 {
+    margin-top: 0;
+    margin-bottom: var(--space-sm);
+    color: var(--text-link);
+  }
+
+  .try-it {
+    background: #f0fdf4;
+    border: 2px dashed #22c55e;
+    border-radius: var(--border-radius);
+    padding: var(--space-md);
+    margin-top: var(--space-lg);
+  }
+
+  .try-it h4 {
+    margin-top: 0;
+    color: #15803d;
+  }
+
+  .try-it p {
+    margin-bottom: var(--space-sm);
+  }
+
+  /* ============================================================
+     Wrap-up & Footer
+     ============================================================ */
+  .key-takeaways {
+    background: var(--bg-card);
+    border-radius: var(--border-radius-lg);
+    padding: var(--space-lg);
+    box-shadow: var(--shadow-sm);
+    border: 1px solid var(--border-color);
+  }
+
+  .key-takeaways ul {
+    margin-bottom: 0;
+  }
+
+  .next-lesson {
+    background: #eff6ff;
+    border-radius: var(--border-radius);
+    padding: var(--space-md);
+    margin-top: var(--space-lg);
+    text-align: center;
+  }
+
+  .next-lesson a {
+    font-weight: 600;
+  }
+
+  footer {
+    margin-top: var(--space-xxl);
+    padding-top: var(--space-lg);
+    border-top: 2px solid var(--border-color);
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 0.9rem;
+  }
+
+  footer a {
+    color: var(--text-muted);
+  }
+
+  /* ============================================================
+     Print Styles
+     ============================================================ */
+  @media print {
+    body {
+      background: #fff;
+      font-size: 12pt;
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 100%;
+      padding: 0;
+    }
+
+    .lesson-header,
+    .quiz-container,
+    .key-takeaways,
+    .exercise-step,
+    .diagram,
+    .growth-chart,
+    .callout {
+      box-shadow: none;
+      border: 1px solid #ccc;
+    }
+
+    pre {
+      background: #f5f5f5;
+      color: #000;
+      box-shadow: none;
+      border: 1px solid #ddd;
+      white-space: pre-wrap;
+      word-wrap: break-word;
+    }
+
+    .option-btn {
+      border: 1px solid #ccc;
+      background: #fff;
+    }
+
+    .explanation {
+      display: block !important;
+      border: 1px solid #ccc;
+      background: #f9f9f9;
+    }
+
+    .btn,
+    .quiz-controls {
+      display: none;
+    }
+
+    h2 {
+      page-break-after: avoid;
+    }
+
+    .quiz-question {
+      page-break-inside: avoid;
+    }
+
+    a {
+      color: #000;
+      text-decoration: underline;
+    }
+
+    a[href]::after {
+      content: " (" attr(href) ")";
+      font-size: 0.8em;
+      color: #666;
+    }
+  }
+
+  /* ============================================================
+     Responsive
+     ============================================================ */
+  @media (max-width: 640px) {
+    .lesson-title {
+      font-size: 1.6rem;
+    }
+
+    h2 {
+      font-size: 1.25rem;
+    }
+
+    .container {
+      padding: var(--space-md);
+    }
+
+    .lesson-header {
+      padding: var(--space-lg);
+    }
+
+    .bar-n2 {
+      width: 200px;
+    }
+
+    .bar-nlog {
+      width: 120px;
+    }
+
+    .bar-n {
+      width: 80px;
+    }
+  }</style>
+</head>
+<body>
+<div class="container">
+  <header class="lesson-header">
+    <div class="lesson-meta"><span class="badge ">Lição 0032</span><span class="badge badge--secondary">~1 hora</span><span class="badge badge--secondary">Fase 4: Sistemas Distribuidos</span></div>
+    <h1 class="lesson-title">Performance de Banco - EXPLAIN e N+1 — Query Plans, N+1 Problem, Eager Loading, DataLoader</h1>
+    <div class="lesson-summary"><ul><li><strong>EXPLAIN ANALYZE:</strong> Executa query e mostra plano de execucao real.</li><li><strong>N+1 Problem:</strong> N queries adicionais para cada resultado da query principal.</li><li><strong>Eager Loading:</strong> Carregar relacionamentos em unica query com JOIN.</li><li><strong>DataLoader:</strong> Biblioteca que agrupa e cacheia carregamentos.</li></ul></div>
+    <p class="lesson-context">Esta lição faz parte da Fase 4: Sistemas Distribuidos. Pré-requisito: Licao 0031 (Async Jobs).</p>
+  </header>
+  <div class="glossary-box" id="glossary"><h4 onclick="document.getElementById('glossary').classList.toggle('collapsed')">📖 Glossário</h4><div class="glossary-content"><p style="margin-bottom:0.5rem;font-size:0.9rem;color:var(--text-muted);">Clique no título para expandir/recolher.</p><table class="glossary-table"><thead><tr><th>Termo</th><th>Significado</th></tr></thead><tbody><tr><td class="func-sig"><code>EXPLAIN ANALYZE</code></td><td class="func-desc">Comando que mostra plano real com custos.</td></tr><tr><td class="func-sig"><code>N+1 Problem</code></td><td class="func-desc">Query principal retorna N resultados + N queries adicionais.</td></tr><tr><td class="func-sig"><code>Eager Loading</code></td><td class="func-desc">Carregar relacionamentos via JOIN.</td></tr><tr><td class="func-sig"><code>DataLoader</code></td><td class="func-desc">Biblioteca que batcha e cacheia carregamentos.</td></tr><tr><td class="func-sig"><code>Seq Scan</code></td><td class="func-desc">Varredura completa da tabela.</td></tr><tr><td class="func-sig"><code>Index Scan</code></td><td class="func-desc">Varredura usando indice.</td></tr></tbody></table></div></div>
+  <section id="sec1"><h2>1. EXPLAIN ANALYZE</h2><p>EXPLAIN ANALYZE executa a query e mostra o plano real.</p>
+<pre><code>-- Sem indice
+EXPLAIN ANALYZE SELECT * FROM users WHERE email = 'user@x.com';
+-- Seq Scan on users  (cost=0.00..432.10 rows=1) (actual time=12.3..45.6 rows=1)
+-- Execution Time: 45.8 ms
+
+-- Criar indice
+CREATE INDEX idx_users_email ON users (email);
+
+-- Com indice
+EXPLAIN ANALYZE SELECT * FROM users WHERE email = 'user@x.com';
+-- Index Scan using idx_users_email on users  (cost=0.29..8.30 rows=1) (actual time=0.03..0.04 rows=1)
+-- Execution Time: 0.05 ms
+-- 900x mais rapido!</code></pre>
+<p><strong>O que olhar:</strong> Seq Scan = ruim. Index Scan = bom. actual time = tempo real. rows = estimativa vs real. loops > 1 = suspeita de N+1.</p>
+<pre><code>// No Node.js
+const { Pool } = require('pg');
+const pool = new Pool();
+async function analyzeQuery(query, params) {
+  const r = await pool.query('EXPLAIN ANALYZE ' + query, params);
+  r.rows.forEach(row => console.log(row['QUERY PLAN']));
+}</code></pre></section>
+<section id="sec2"><h2>2. O Problema N+1</h2><p>N+1: 1 query para posts + N queries para autores.</p>
+<pre><code>// N+1: 21 queries (1 + 20)
+async function getPostsNPlus1() {
+  const posts = await db.query('SELECT * FROM posts LIMIT 20');
+  return Promise.all(posts.rows.map(async (post) => {
+    const author = await db.query('SELECT * FROM users WHERE id = $1', [post.author_id]);
+    return { ...post, author: author.rows[0] };
+  }));
+}
+
+// Solucao 1: JOIN
+async function getPostsWithJoin() {
+  const r = await db.query(`
+    SELECT p.*, u.name as author_name, u.email as author_email
+    FROM posts p JOIN users u ON u.id = p.author_id
+    ORDER BY p.created_at DESC LIMIT 20
+  `);
+  return r.rows.map(row => ({ ...row, author: { name: row.author_name, email: row.author_email } }));
+}
+
+// Solucao 2: Batch loading (2 queries)
+async function getPostsWithBatch() {
+  const posts = await db.query('SELECT * FROM posts ORDER BY created_at DESC LIMIT 20');
+  const ids = [...new Set(posts.rows.map(p => p.author_id))];
+  const authors = await db.query('SELECT * FROM users WHERE id = ANY($1::int[])', [ids]);
+  const map = new Map(authors.rows.map(a => [a.id, a]));
+  return posts.rows.map(p => ({ ...p, author: map.get(p.author_id) }));
+}</code></pre></section>
+<section id="sec3"><h2>3. DataLoader</h2><p>DataLoader agrupa chamadas concorrentes em unica query batch.</p>
+<pre><code>const DataLoader = require('dataloader');
+
+const userLoader = new DataLoader(async (ids) => {
+  console.log('Batch:', ids);
+  const r = await db.query('SELECT * FROM users WHERE id = ANY($1::int[])', [ids]);
+  const map = new Map(r.rows.map(u => [u.id, u]));
+  return ids.map(id => map.get(id) || null); // mesma ordem!
+});
+
+// Uso: 20 chamadas viram 1 query
+async function getPosts() {
+  const posts = await db.query('SELECT * FROM posts LIMIT 20');
+  return Promise.all(posts.rows.map(post =>
+    userLoader.load(post.author_id)
+  ));
+  // Apenas 2 queries! (posts + users batch)
+}
+
+// No GraphQL
+app.use('/graphql', (req, res, next) => {
+  req.loaders = {
+    user: new DataLoader(ids => batchUsers(ids)),
+    comments: new DataLoader(ids => batchComments(ids)),
+  };
+  next();
+});
+
+const resolvers = {
+  Post: { author: (post, args, ctx) => ctx.loaders.user.load(post.author_id) }
+};</code></pre></section>
+  <section id="quiz"><h2>Quiz — Teste seus conhecimentos</h2>
+    <div class="quiz-container"><div id="quiz-content">
+    <div class="quiz-question" data-question="1">
+      <div class="question-text"><span class="question-number">1</span><span>O que indica Seq Scan no EXPLAIN?</span></div>
+      
+      <div class="options"><button class="option-btn" data-correct="false"><span class="option-letter">A</span><span>Usando indice</span></button><button class="option-btn" data-correct="true"><span class="option-letter">B</span><span>Varredura completa - pode ser ineficiente</span></button><button class="option-btn" data-correct="false"><span class="option-letter">C</span><span>Query em sequencia</span></button><button class="option-btn" data-correct="false"><span class="option-letter">D</span><span>Tipo de JOIN</span></button></div>
+      <div class="explanation"><strong>B.</strong> Sequential Scan le toda a tabela. Indice pode resolver.</div>
+    </div>
+    <div class="quiz-question" data-question="2">
+      <div class="question-text"><span class="question-number">2</span><span>O que caracteriza o problema N+1?</span></div>
+      
+      <div class="options"><button class="option-btn" data-correct="false"><span class="option-letter">A</span><span>N+1 linhas retornadas</span></button><button class="option-btn" data-correct="true"><span class="option-letter">B</span><span>1 query + N queries adicionais (uma por resultado)</span></button><button class="option-btn" data-correct="false"><span class="option-letter">C</span><span>N+1 tabelas</span></button><button class="option-btn" data-correct="false"><span class="option-letter">D</span><span>N+1 segundos</span></button></div>
+      <div class="explanation"><strong>B.</strong> N+1: busca 20 posts (1) + 20 queries de autor (20) = 21.</div>
+    </div>
+    <div class="quiz-question" data-question="3">
+      <div class="question-text"><span class="question-number">3</span><span>DataLoader resolve N+1 como?</span></div>
+      
+      <div class="options"><button class="option-btn" data-correct="false"><span class="option-letter">A</span><span>Criando indices</span></button><button class="option-btn" data-correct="true"><span class="option-letter">B</span><span>Agrupando chamadas em uma query batch</span></button><button class="option-btn" data-correct="false"><span class="option-letter">C</span><span>Cache HTTP</span></button><button class="option-btn" data-correct="false"><span class="option-letter">D</span><span>Queries paralelas</span></button></div>
+      <div class="explanation"><strong>B.</strong> DataLoader coleta loads em um tick e agrupa em unica query.</div>
+    </div></div>
+      <div class="quiz-score hidden" id="quiz-score">Pontuação: <span id="score-correct">0</span> / <span id="score-total">3</span> corretas</div>
+      <div class="quiz-controls"><button class="btn btn-primary" id="btn-restart" style="display:none;">Reiniciar Quiz</button></div>
+    </div>
+  </section>
+  <section id="exercise"><h2>Exercicio - Identificar e Corrigir N+1</h2><p>Refatore API de pedidos com N+1.</p><div class="exercise-step"><h4>Codigo com N+1</h4><p>Endpoint /api/orders com N+1.</p><pre><code>app.get('/api/orders', async (req, res) => {
+  const orders = await db.query('SELECT * FROM orders WHERE user_id=$1 ORDER BY created_at DESC', [req.userId]);
+  const withItems = await Promise.all(orders.rows.map(async (order) => {
+    const items = await db.query('SELECT * FROM order_items WHERE order_id=$1', [order.id]);
+    return { ...order, items: items.rows };
+  }));
+  res.json(withItems); // 1 + 50 = 51 queries!
+});</code></pre></div><div class="exercise-step"><h4>Corrigido</h4><p>Eager loading com JOIN.</p><pre><code>app.get('/api/orders', async (req, res) => {
+  const r = await db.query(`
+    SELECT o.*, oi.id as item_id, oi.product_id, oi.quantity, oi.price
+    FROM orders o LEFT JOIN order_items oi ON oi.order_id = o.id
+    WHERE o.user_id=$1 ORDER BY o.created_at DESC
+  `, [req.userId]);
+  const map = new Map();
+  r.rows.forEach(row => {
+    if (!map.has(row.id)) map.set(row.id, { id: row.id, total: row.total, status: row.status, items: [] });
+    if (row.item_id) map.get(row.id).items.push({ id: row.item_id, productId: row.product_id, quantity: row.quantity, price: row.price });
+  });
+  res.json(Array.from(map.values())); // Apenas 1 query!
+});</code></pre></div></section>
+  <section id="wrapup"><h2>Resumo e Próximos Passos</h2>
+    <div class="key-takeaways"><ul><li>EXPLAIN ANALYZE e primeira ferramenta para diagnosticar.</li><li>N+1 e problema mais comum em APIs.</li><li>Eager loading com JOIN resolve maioria.</li><li>DataLoader ideal para GraphQL.</li><li>Sempre monitore numero de queries.</li></ul></div>
+    <div class="next-lesson"><p style="margin-bottom:var(--space-xs);"><strong>Próxima lição:</strong> <a href="0033-index-strategies.html">Lição 0033 — Index Strategies & Connection Pooling</a></p><p style="margin-bottom:0;font-size:0.9rem;color:var(--text-muted);">B-tree, GIN, GiST, partial, composite, covering indexes.</p></div>
+    <div class="callout" style="margin-top:var(--space-lg);"><p><strong>💬 Dúvidas?</strong> Se algo não ficou claro, pergunte! O agente é seu professor.</p></div>
+  </section>
+  <footer><p><strong>Lição 0032</strong> — Performance de Banco - EXPLAIN e N+1</p><p>Atualizado em <time datetime="2026-06-11">11 de Junho de 2026</time></p></footer>
+</div>
+<script>
+(function() {
+  const questions = document.querySelectorAll('.quiz-question');
+  const scoreEl = document.getElementById('quiz-score');
+  const scoreCorrectEl = document.getElementById('score-correct');
+  const scoreTotalEl = document.getElementById('score-total');
+  const restartBtn = document.getElementById('btn-restart');
+
+  let answered = new Set();
+  let correctCount = 0;
+
+  function updateScore() {
+    const total = questions.length;
+    scoreCorrectEl.textContent = correctCount;
+    scoreTotalEl.textContent = total;
+
+    if (answered.size === total) {
+      scoreEl.classList.remove('hidden');
+      restartBtn.style.display = 'inline-block';
+    }
+  }
+
+  function handleOptionClick(btn, questionEl) {
+    if (btn.disabled) return;
+
+    const qId = questionEl.dataset.question;
+    if (answered.has(qId)) return;
+    answered.add(qId);
+
+    const isCorrect = btn.dataset.correct === 'true';
+    const allButtons = questionEl.querySelectorAll('.option-btn');
+    const explanation = questionEl.querySelector('.explanation');
+
+    // Disable all buttons for this question
+    allButtons.forEach(b => {
+      b.disabled = true;
+      const bCorrect = b.dataset.correct === 'true';
+      if (bCorrect) {
+        b.classList.add('correct');
+      } else if (b === btn && !isCorrect) {
+        b.classList.add('incorrect');
+      }
+    });
+
+    if (isCorrect) {
+      correctCount++;
+    }
+
+    // Show explanation
+    explanation.classList.add('visible');
+
+    updateScore();
+  }
+
+  function resetQuiz() {
+    answered.clear();
+    correctCount = 0;
+    scoreEl.classList.add('hidden');
+    restartBtn.style.display = 'none';
+
+    questions.forEach(q => {
+      const buttons = q.querySelectorAll('.option-btn');
+      const explanation = q.querySelector('.explanation');
+
+      buttons.forEach(b => {
+        b.disabled = false;
+        b.classList.remove('correct', 'incorrect');
+      });
+
+      explanation.classList.remove('visible');
+    });
+  }
+
+  // Attach listeners
+  questions.forEach(q => {
+    const buttons = q.querySelectorAll('.option-btn');
+    buttons.forEach(btn => {
+      btn.addEventListener('click', () => handleOptionClick(btn, q));
+    });
+  });
+
+  restartBtn.addEventListener('click', resetQuiz);
+
+  // Initialize score total
+  scoreTotalEl.textContent = questions.length;
+})();
+</script>
+</body>
+</html>

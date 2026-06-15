@@ -1,0 +1,1198 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lição 0009 — OOP — Revisão Profunda + SOLID</title>
+<style>/* ============================================================
+     CSS Variables & Theme
+     ============================================================ */
+  :root {
+    --bg-body: #fafafa;
+    --bg-card: #ffffff;
+    --bg-code: #1e1e2e;
+    --bg-inline: #f3f4f6;
+    --bg-callout: #fff8e1;
+    --bg-callout-border: #ffcc02;
+    --bg-success: #e8f5e9;
+    --bg-success-border: #4caf50;
+    --bg-error: #ffebee;
+    --bg-error-border: #f44336;
+    --bg-table-header: #f5f5f5;
+    --bg-table-row-alt: #fafafa;
+
+    --text-primary: #1a1a2e;
+    --text-secondary: #4a4a6a;
+    --text-muted: #6b6b8a;
+    --text-code: #e0e0e0;
+    --text-link: #2563eb;
+    --text-link-hover: #1d4ed8;
+
+    --border-color: #e5e7eb;
+    --border-radius: 8px;
+    --border-radius-lg: 12px;
+
+    --font-body: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --font-mono: "SF Mono", "Fira Code", "Cascadia Code", "Consolas", "Monaco", monospace;
+
+    --shadow-sm: 0 1px 2px rgba(0,0,0,0.04);
+    --shadow-md: 0 4px 12px rgba(0,0,0,0.06);
+    --shadow-lg: 0 8px 24px rgba(0,0,0,0.08);
+
+    --space-xs: 0.5rem;
+    --space-sm: 0.75rem;
+    --space-md: 1.25rem;
+    --space-lg: 2rem;
+    --space-xl: 3rem;
+    --space-xxl: 4rem;
+
+    --transition: 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  /* ============================================================
+     Reset & Base
+     ============================================================ */
+  *, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    font-size: 16px;
+  }
+
+  body {
+    font-family: var(--font-body);
+    background: var(--bg-body);
+    color: var(--text-primary);
+    line-height: 1.7;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ============================================================
+     Layout
+     ============================================================ */
+  .container {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: var(--space-lg) var(--space-md);
+  }
+
+  /* ============================================================
+     Typography
+     ============================================================ */
+  h1, h2, h3, h4 {
+    font-weight: 700;
+    line-height: 1.3;
+    color: var(--text-primary);
+    margin-bottom: var(--space-sm);
+  }
+
+  h1 {
+    font-size: 2rem;
+    letter-spacing: -0.02em;
+    margin-bottom: var(--space-xs);
+  }
+
+  h2 {
+    font-size: 1.5rem;
+    margin-top: var(--space-xl);
+    padding-bottom: var(--space-xs);
+    border-bottom: 2px solid var(--border-color);
+  }
+
+  h3 {
+    font-size: 1.2rem;
+    margin-top: var(--space-lg);
+  }
+
+  h4 {
+    font-size: 1rem;
+    margin-top: var(--space-md);
+  }
+
+  p {
+    margin-bottom: var(--space-md);
+    color: var(--text-secondary);
+  }
+
+  a {
+    color: var(--text-link);
+    text-decoration: none;
+    border-bottom: 1px solid transparent;
+    transition: border-color var(--transition), color var(--transition);
+  }
+
+  a:hover {
+    color: var(--text-link-hover);
+    border-bottom-color: var(--text-link-hover);
+  }
+
+  ul, ol {
+    margin-bottom: var(--space-md);
+    padding-left: var(--space-lg);
+    color: var(--text-secondary);
+  }
+
+  li {
+    margin-bottom: var(--space-xs);
+  }
+
+  strong {
+    color: var(--text-primary);
+    font-weight: 600;
+  }
+
+  /* ============================================================
+     Header
+     ============================================================ */
+  .lesson-header {
+    background: var(--bg-card);
+    border-radius: var(--border-radius-lg);
+    padding: var(--space-xl);
+    margin-bottom: var(--space-xl);
+    box-shadow: var(--shadow-md);
+    border: 1px solid var(--border-color);
+  }
+
+  .lesson-meta {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+    margin-bottom: var(--space-sm);
+    flex-wrap: wrap;
+  }
+
+  .badge {
+    display: inline-block;
+    padding: 0.25rem 0.6rem;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    background: #1e1e2e;
+    color: #fff;
+  }
+
+  .badge--secondary {
+    background: #e0e7ff;
+    color: #3730a3;
+  }
+
+  .lesson-title {
+    font-size: 2.25rem;
+    margin-bottom: var(--space-md);
+  }
+
+  .lesson-summary {
+    background: #f8fafc;
+    border-left: 4px solid var(--text-link);
+    padding: var(--space-md);
+    border-radius: 0 var(--border-radius) var(--border-radius) 0;
+    margin-bottom: var(--space-md);
+  }
+
+  .lesson-summary ul {
+    margin-bottom: 0;
+    padding-left: var(--space-md);
+  }
+
+  .lesson-summary li {
+    margin-bottom: var(--space-xs);
+  }
+
+  .lesson-summary li:last-child {
+    margin-bottom: 0;
+  }
+
+  .lesson-context {
+    font-size: 0.9rem;
+    color: var(--text-muted);
+    margin-bottom: 0;
+  }
+
+  .lesson-context a {
+    color: var(--text-muted);
+    border-bottom: 1px solid var(--text-muted);
+  }
+
+  .lesson-context a:hover {
+    color: var(--text-link);
+    border-bottom-color: var(--text-link);
+  }
+
+  /* ============================================================
+     Sections
+     ============================================================ */
+  section {
+    margin-bottom: var(--space-xl);
+  }
+
+  /* ============================================================
+     Tables
+     ============================================================ */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: var(--space-lg);
+    font-size: 0.95rem;
+    background: var(--bg-card);
+    border-radius: var(--border-radius);
+    overflow: hidden;
+    box-shadow: var(--shadow-sm);
+    border: 1px solid var(--border-color);
+  }
+
+  thead {
+    background: var(--bg-table-header);
+  }
+
+  th {
+    text-align: left;
+    padding: var(--space-sm) var(--space-md);
+    font-weight: 600;
+    color: var(--text-primary);
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    border-bottom: 2px solid var(--border-color);
+  }
+
+  td {
+    padding: var(--space-sm) var(--space-md);
+    border-bottom: 1px solid var(--border-color);
+    color: var(--text-secondary);
+    vertical-align: top;
+  }
+
+  tbody tr:nth-child(even) {
+    background: var(--bg-table-row-alt);
+  }
+
+  tbody tr:last-child td {
+    border-bottom: none;
+  }
+
+  code {
+    font-family: var(--font-mono);
+    font-size: 0.9em;
+    background: var(--bg-inline);
+    padding: 0.15em 0.4em;
+    border-radius: 4px;
+    color: var(--text-primary);
+  }
+
+  /* ============================================================
+     Code Blocks
+     ============================================================ */
+  pre {
+    background: var(--bg-code);
+    color: var(--text-code);
+    padding: var(--space-md);
+    border-radius: var(--border-radius);
+    overflow-x: auto;
+    margin-bottom: var(--space-lg);
+    font-family: var(--font-mono);
+    font-size: 0.9rem;
+    line-height: 1.6;
+    box-shadow: var(--shadow-md);
+    position: relative;
+  }
+
+  pre code {
+    background: none;
+    padding: 0;
+    color: inherit;
+    font-size: inherit;
+  }
+
+  /* Syntax highlighting colors */
+  .token-keyword { color: #ff79c6; }
+  .token-function { color: #8be9fd; }
+  .token-string { color: #f1fa8c; }
+  .token-number { color: #bd93f9; }
+  .token-comment { color: #6272a4; font-style: italic; }
+  .token-operator { color: #ff79c6; }
+  .token-punctuation { color: #f8f8f2; }
+  .token-property { color: #50fa7b; }
+
+  /* ============================================================
+     Callouts
+     ============================================================ */
+  .callout {
+    background: var(--bg-callout);
+    border-left: 4px solid var(--bg-callout-border);
+    padding: var(--space-md);
+    border-radius: 0 var(--border-radius) var(--border-radius) 0;
+    margin-bottom: var(--space-lg);
+    font-size: 0.95rem;
+  }
+
+  .callout p:last-child {
+    margin-bottom: 0;
+  }
+
+  .callout strong {
+    color: #b28704;
+  }
+
+  /* ============================================================
+     Glossary / Funções JS
+     ============================================================ */
+  .glossary-box {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: var(--border-radius-lg);
+    padding: var(--space-md) var(--space-lg);
+    margin-bottom: var(--space-xl);
+  }
+  .glossary-box h4 {
+    margin-top: 0;
+    cursor: pointer;
+    user-select: none;
+  }
+  .glossary-box h4::after {
+    content: ' ▾';
+    font-size: 0.85rem;
+    color: var(--text-muted);
+  }
+  .glossary-box.collapsed h4::after {
+    content: ' ▸';
+  }
+  .glossary-content { display: block; }
+  .glossary-box.collapsed .glossary-content { display: none; }
+  .glossary-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; margin-bottom: 0; box-shadow: none; border: none; }
+  .glossary-table th { font-size: 0.78rem; padding: 0.4rem 0.6rem; }
+  .glossary-table td { padding: 0.35rem 0.6rem; vertical-align: top; }
+  .glossary-table code { font-size: 0.82rem; }
+  .func-sig { white-space: nowrap; }
+  .func-desc { min-width: 0; }
+
+  /* ============================================================
+     Growth Curve Visual (ASCII Art)
+     ============================================================ */
+  .growth-chart {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: var(--border-radius);
+    padding: var(--space-md);
+    margin-bottom: var(--space-lg);
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    line-height: 1.5;
+    overflow-x: auto;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .growth-chart pre {
+    background: none;
+    color: var(--text-primary);
+    padding: 0;
+    margin: 0;
+    box-shadow: none;
+    font-size: 0.85rem;
+  }
+
+  .growth-label {
+    display: inline-block;
+    width: 80px;
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+
+  .growth-bar {
+    display: inline-block;
+    height: 14px;
+    border-radius: 2px;
+    margin-right: 8px;
+    vertical-align: middle;
+  }
+
+  .bar-1 { background: #4caf50; width: 20px; }
+  .bar-log { background: #2196f3; width: 60px; }
+  .bar-n { background: #ff9800; width: 120px; }
+  .bar-nlog { background: #ff5722; width: 200px; }
+  .bar-n2 { background: #f44336; width: 380px; }
+
+  /* ============================================================
+     Diagrams
+     ============================================================ */
+  .diagram {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: var(--border-radius);
+    padding: var(--space-md);
+    margin-bottom: var(--space-lg);
+    text-align: center;
+    font-family: var(--font-mono);
+    font-size: 0.9rem;
+    line-height: 1.8;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .diagram-box {
+    display: inline-block;
+    padding: 0.5rem 1rem;
+    border: 2px solid var(--text-link);
+    border-radius: var(--border-radius);
+    margin: 0.25rem;
+    background: #eff6ff;
+    color: var(--text-primary);
+    font-weight: 600;
+  }
+
+  .diagram-arrow {
+    color: var(--text-muted);
+    font-size: 1.2rem;
+    margin: 0 0.5rem;
+  }
+
+  /* ============================================================
+     Quiz
+     ============================================================ */
+  .quiz-container {
+    background: var(--bg-card);
+    border-radius: var(--border-radius-lg);
+    padding: var(--space-xl);
+    box-shadow: var(--shadow-md);
+    border: 1px solid var(--border-color);
+  }
+
+  .quiz-question {
+    margin-bottom: var(--space-xl);
+    padding-bottom: var(--space-lg);
+    border-bottom: 1px solid var(--border-color);
+  }
+
+  .quiz-question:last-child {
+    border-bottom: none;
+    margin-bottom: 0;
+    padding-bottom: 0;
+  }
+
+  .question-number {
+    display: inline-block;
+    background: var(--text-link);
+    color: #fff;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    text-align: center;
+    line-height: 28px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    margin-right: var(--space-xs);
+  }
+
+  .question-text {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: var(--space-md);
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-xs);
+  }
+
+  .question-text pre {
+    margin-top: var(--space-sm);
+    margin-bottom: 0;
+  }
+
+  .options {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+    margin-bottom: var(--space-md);
+  }
+
+  .option-btn {
+    text-align: left;
+    padding: var(--space-sm) var(--space-md);
+    border: 2px solid var(--border-color);
+    border-radius: var(--border-radius);
+    background: var(--bg-card);
+    cursor: pointer;
+    font-family: var(--font-body);
+    font-size: 1rem;
+    color: var(--text-secondary);
+    transition: all var(--transition);
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+  }
+
+  .option-btn:hover:not(:disabled) {
+    border-color: var(--text-link);
+    background: #eff6ff;
+    transform: translateX(4px);
+  }
+
+  .option-btn:disabled {
+    cursor: default;
+    opacity: 0.9;
+  }
+
+  .option-btn.correct {
+    border-color: var(--bg-success-border);
+    background: var(--bg-success);
+    color: #1b5e20;
+  }
+
+  .option-btn.incorrect {
+    border-color: var(--bg-error-border);
+    background: var(--bg-error);
+    color: #b71c1c;
+  }
+
+  .option-letter {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    border: 2px solid var(--border-color);
+    font-weight: 700;
+    font-size: 0.85rem;
+    flex-shrink: 0;
+    color: var(--text-muted);
+  }
+
+  .option-btn.correct .option-letter {
+    border-color: var(--bg-success-border);
+    color: var(--bg-success-border);
+  }
+
+  .option-btn.incorrect .option-letter {
+    border-color: var(--bg-error-border);
+    color: var(--bg-error-border);
+  }
+
+  .explanation {
+    display: none;
+    background: #f0f9ff;
+    border-left: 4px solid var(--text-link);
+    padding: var(--space-md);
+    border-radius: 0 var(--border-radius) var(--border-radius) 0;
+    font-size: 0.95rem;
+    color: var(--text-secondary);
+    margin-top: var(--space-sm);
+    animation: fadeIn 0.3s ease;
+  }
+
+  .explanation.visible {
+    display: block;
+  }
+
+  .explanation strong {
+    color: var(--text-primary);
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .quiz-score {
+    text-align: center;
+    font-size: 1.2rem;
+    font-weight: 700;
+    padding: var(--space-md);
+    background: var(--bg-table-header);
+    border-radius: var(--border-radius);
+    margin-bottom: var(--space-md);
+  }
+
+  .quiz-score.hidden {
+    display: none;
+  }
+
+  .quiz-controls {
+    text-align: center;
+  }
+
+  .btn {
+    display: inline-block;
+    padding: var(--space-sm) var(--space-lg);
+    border-radius: var(--border-radius);
+    font-family: var(--font-body);
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    border: 2px solid transparent;
+    transition: all var(--transition);
+  }
+
+  .btn-primary {
+    background: var(--text-link);
+    color: #fff;
+    border-color: var(--text-link);
+  }
+
+  .btn-primary:hover {
+    background: var(--text-link-hover);
+    border-color: var(--text-link-hover);
+    transform: translateY(-1px);
+    box-shadow: var(--shadow-md);
+  }
+
+  .btn-primary:active {
+    transform: translateY(0);
+  }
+
+  /* ============================================================
+     Exercise
+     ============================================================ */
+  .exercise-step {
+    background: var(--bg-card);
+    border-radius: var(--border-radius);
+    padding: var(--space-md);
+    margin-bottom: var(--space-md);
+    border: 1px solid var(--border-color);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .exercise-step h4 {
+    margin-top: 0;
+    margin-bottom: var(--space-sm);
+    color: var(--text-link);
+  }
+
+  .try-it {
+    background: #f0fdf4;
+    border: 2px dashed #22c55e;
+    border-radius: var(--border-radius);
+    padding: var(--space-md);
+    margin-top: var(--space-lg);
+  }
+
+  .try-it h4 {
+    margin-top: 0;
+    color: #15803d;
+  }
+
+  .try-it p {
+    margin-bottom: var(--space-sm);
+  }
+
+  /* ============================================================
+     Wrap-up & Footer
+     ============================================================ */
+  .key-takeaways {
+    background: var(--bg-card);
+    border-radius: var(--border-radius-lg);
+    padding: var(--space-lg);
+    box-shadow: var(--shadow-sm);
+    border: 1px solid var(--border-color);
+  }
+
+  .key-takeaways ul {
+    margin-bottom: 0;
+  }
+
+  .next-lesson {
+    background: #eff6ff;
+    border-radius: var(--border-radius);
+    padding: var(--space-md);
+    margin-top: var(--space-lg);
+    text-align: center;
+  }
+
+  .next-lesson a {
+    font-weight: 600;
+  }
+
+  footer {
+    margin-top: var(--space-xxl);
+    padding-top: var(--space-lg);
+    border-top: 2px solid var(--border-color);
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 0.9rem;
+  }
+
+  footer a {
+    color: var(--text-muted);
+  }
+
+  /* ============================================================
+     Print Styles
+     ============================================================ */
+  @media print {
+    body {
+      background: #fff;
+      font-size: 12pt;
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 100%;
+      padding: 0;
+    }
+
+    .lesson-header,
+    .quiz-container,
+    .key-takeaways,
+    .exercise-step,
+    .diagram,
+    .growth-chart,
+    .callout {
+      box-shadow: none;
+      border: 1px solid #ccc;
+    }
+
+    pre {
+      background: #f5f5f5;
+      color: #000;
+      box-shadow: none;
+      border: 1px solid #ddd;
+      white-space: pre-wrap;
+      word-wrap: break-word;
+    }
+
+    .option-btn {
+      border: 1px solid #ccc;
+      background: #fff;
+    }
+
+    .explanation {
+      display: block !important;
+      border: 1px solid #ccc;
+      background: #f9f9f9;
+    }
+
+    .btn,
+    .quiz-controls {
+      display: none;
+    }
+
+    h2 {
+      page-break-after: avoid;
+    }
+
+    .quiz-question {
+      page-break-inside: avoid;
+    }
+
+    a {
+      color: #000;
+      text-decoration: underline;
+    }
+
+    a[href]::after {
+      content: " (" attr(href) ")";
+      font-size: 0.8em;
+      color: #666;
+    }
+  }
+
+  /* ============================================================
+     Responsive
+     ============================================================ */
+  @media (max-width: 640px) {
+    .lesson-title {
+      font-size: 1.6rem;
+    }
+
+    h2 {
+      font-size: 1.25rem;
+    }
+
+    .container {
+      padding: var(--space-md);
+    }
+
+    .lesson-header {
+      padding: var(--space-lg);
+    }
+
+    .bar-n2 {
+      width: 200px;
+    }
+
+    .bar-nlog {
+      width: 120px;
+    }
+
+    .bar-n {
+      width: 80px;
+    }
+  }</style>
+</head>
+<body>
+<div class="container">
+  <header class="lesson-header">
+    <div class="lesson-meta">
+      <span class="badge ">Lição 0009</span>
+      <span class="badge badge--secondary">~1 hora</span>
+      <span class="badge badge--secondary">Fase 1: DSA</span>
+    </div>
+    <h1 class="lesson-title">OOP — Revisão Profunda + SOLID — Classes, Protótipos, Herança e Princípios</h1>
+    <div class="lesson-summary"><ul><li><strong>Classes & Prototypes:</strong> O modelo de herança do JavaScript — diferente de Java/C#.</li><li><strong>Encapsulamento:</strong> Campos privados (#), getters/setters, closures.</li><li><strong>Herança & Composição:</strong> extends vs "has-a". Composição geralmente é preferível.</li><li><strong>SOLID:</strong> 5 princípios que fundamentam Design Patterns (Fase 2).</li></ul></div>
+    <p class="lesson-context">
+      Esta lição faz parte da Fase 1: DSA do nosso
+      Backend Roadmap.
+      Pré-requisito: Lição 0008 (Searching).
+    </p>
+  </header>
+
+  
+  <div class="glossary-box" id="glossary">
+    <h4 onclick="document.getElementById('glossary').classList.toggle('collapsed')">📖 Glossário: funções e conceitos desta aula</h4>
+    <div class="glossary-content">
+      <p style="margin-bottom:0.5rem;font-size:0.9rem;color:var(--text-muted);">Clique no título para expandir/recolher.</p>
+      <table class="glossary-table"><thead><tr><th>Termo</th><th>O que faz / significa</th></tr></thead><tbody><tr><td class="func-sig"><code>prototype</code></td><td class="func-desc">Mecanismo de herança do JS: objetos delegam propriedades ao seu protótipo.</td></tr>
+<tr><td class="func-sig"><code>#field</code></td><td class="func-desc">Private field (ES2022). Só acessível dentro da classe. Verdadeiro encapsulamento.</td></tr>
+<tr><td class="func-sig"><code>extends</code></td><td class="func-desc">Herança de classe. Subclasse herda métodos e propriedades da superclasse.</td></tr>
+<tr><td class="func-sig"><code>super()</code></td><td class="func-desc">Chama o construtor da classe pai. Obrigatório no construtor da subclasse antes de usar this.</td></tr>
+<tr><td class="func-sig"><code>SOLID</code></td><td class="func-desc">S: Single Responsibility, O: Open/Closed, L: Liskov Substitution, I: Interface Segregation, D: Dependency Inversion.</td></tr>
+<tr><td class="func-sig"><code>Composição</code></td><td class="func-desc">"Has-a" em vez de "is-a". Objeto contém outros objetos em vez de herdar deles.</td></tr></tbody></table>
+    </div>
+  </div>
+
+  <section id="sec1"><h2>1. Prototypes — O modelo real do JavaScript</h2><p>JavaScript não tem classes "de verdade" como Java. A keyword <code>class</code> é syntactic sugar sobre <strong>herança prototipal</strong>. Todo objeto tem um protótipo interno (<code>[[Prototype]]</code>) que delega acesso a propriedades não encontradas no próprio objeto.</p>
+<pre><code>// O que realmente acontece: cadeia de protótipos
+function User(name) { this.name = name; }
+User.prototype.greet = function() { return `Oi, sou ${this.name}`; };
+
+const u = new User('Ana');
+console.log(u.greet()); // 'Oi, sou Ana'
+// u → User.prototype → Object.prototype → null
+
+// O mesmo com class (syntactic sugar):
+class User2 {
+  constructor(name) { this.name = name; }
+  greet() { return `Oi, sou ${this.name}`; }
+}
+
+console.log(typeof User2); // 'function' — classe é função!
+console.log(User2 === User2.prototype.constructor); // true
+console.log(Object.getPrototypeOf(u)); // User.prototype</code></pre>
+<div class="callout"><p><strong>💡</strong> O prototype chain é um mecanismo de <strong>delegação</strong>, não de cópia. Métodos definidos no prototype são compartilhados por todas as instâncias — eficiente em memória.</p></div></section>
+<section id="sec2"><h2>2. Encapsulamento, Herança e Composição</h2><h4>Encapsulamento moderno</h4>
+<pre><code>class BankAccount {
+  #balance = 0; // private field — só acessível dentro da classe
+
+  constructor(owner) {
+    this.owner = owner; // público
+  }
+
+  deposit(amount) {
+    if (amount <= 0) throw new Error('Valor inválido');
+    this.#balance += amount;
+    return this.#balance;
+  }
+
+  get balance() { // getter — acesso controlado
+    return this.#balance;
+  }
+
+  // Não tem setter — balance é read-only de fora
+}</code></pre>
+<h4>Herança vs Composição</h4>
+<pre><code>// ❌ Herança profunda — frágil e acoplada
+class Animal { eat() {} sleep() {} }
+class Mammal extends Animal { breathe() {} }
+class Dog extends Mammal { bark() {} }
+// E se Dog também precisa nadar? E se Animal ganhar fly()?
+
+// ✅ Composição — flexível e desacoplada
+const canEat = (state) => ({ eat: () => state.energy += 10 });
+const canBark = (state) => ({ bark: () => console.log('Woof!') });
+const canSwim = (state) => ({ swim: () => state.energy -= 5 });
+
+function createDog(name) {
+  const state = { name, energy: 100 };
+  return { ...canEat(state), ...canBark(state), ...canSwim(state) };
+}
+
+const dog = createDog('Rex');
+dog.bark(); // Woof!
+dog.eat();  // energy = 110
+dog.swim(); // energy = 105</code></pre></section>
+<section id="sec3"><h2>3. SOLID — Os 5 Princípios</h2><p>SOLID são 5 princípios de design que reduzem acoplamento e aumentam coesão. Eles fundamentam os Design Patterns que veremos na Fase 2.</p>
+<pre><code>// S — Single Responsibility: uma classe, uma razão para mudar
+// ❌ class UserManager { createUser() + sendEmail() + saveToDB() }
+// ✅ class UserRepository { save() }, class EmailService { send() }
+
+// O — Open/Closed: aberto para extensão, fechado para modificação
+class DiscountCalculator {
+  calculate(order) {
+    // ❌ if (order.type === 'vip') ... else if (order.type === 'promo') ...
+    // ✅ cada tipo de desconto é uma classe separada
+    return order.discountStrategy.calculate(order);
+  }
+}
+
+// L — Liskov Substitution: subclasses devem poder substituir a classe base
+// ❌ class Square extends Rectangle { set width(w) { this.width = this.height = w; } }
+//   → quebra o contrato de Rectangle (width e height são independentes)
+// ✅ Use composição ou reavalie a hierarquia
+
+// I — Interface Segregation: interfaces enxutas, específicas
+// ❌ interface Worker { work(); eat(); sleep(); }
+//   → Robot implementa work() mas é forçado a implementar eat()
+// ✅ interface Workable { work(); }, interface Eatable { eat(); }
+
+// D — Dependency Inversion: dependa de abstrações, não de implementações
+// ❌ class OrderService { constructor() { this.db = new PostgreSQL(); } }
+// ✅ class OrderService { constructor(db: Database) { this.db = db; } }
+//   → Agora você pode trocar PostgreSQL por MongoDB sem alterar OrderService</code></pre></section>
+
+  <section id="quiz">
+    <h2>Quiz — Teste seus conhecimentos</h2>
+    <div class="quiz-container">
+      <div id="quiz-content">
+    <div class="quiz-question" data-question="1">
+      <div class="question-text">
+        <span class="question-number">1</span>
+        <span>Qual a diferença entre prototype e class em JavaScript?</span>
+      </div>
+      
+      <div class="options">
+    <button class="option-btn" data-correct="true">
+      <span class="option-letter">A</span>
+      <span>Não há diferença — class é syntactic sugar sobre prototypes</span>
+    </button>
+
+    <button class="option-btn" data-correct="false">
+      <span class="option-letter">B</span>
+      <span>Classes são compiladas para WebAssembly, prototypes são interpretados</span>
+    </button>
+
+    <button class="option-btn" data-correct="false">
+      <span class="option-letter">C</span>
+      <span>Classes têm herança múltipla, prototypes não</span>
+    </button>
+
+    <button class="option-btn" data-correct="false">
+      <span class="option-letter">D</span>
+      <span>Prototypes são obsoletos desde ES6</span>
+    </button></div>
+      <div class="explanation"><strong>Resposta: A.</strong> class é syntactic sugar — por baixo ainda é prototype chain. Isso pode ser verificado: typeof class X {} é "function" e suas instâncias usam prototype.</div>
+    </div>
+
+    <div class="quiz-question" data-question="2">
+      <div class="question-text">
+        <span class="question-number">2</span>
+        <span>Qual princípio SOLID diz que "classes devem ter uma única razão para mudar"?</span>
+      </div>
+      
+      <div class="options">
+    <button class="option-btn" data-correct="false">
+      <span class="option-letter">A</span>
+      <span>Open/Closed</span>
+    </button>
+
+    <button class="option-btn" data-correct="true">
+      <span class="option-letter">B</span>
+      <span>Single Responsibility</span>
+    </button>
+
+    <button class="option-btn" data-correct="false">
+      <span class="option-letter">C</span>
+      <span>Interface Segregation</span>
+    </button>
+
+    <button class="option-btn" data-correct="false">
+      <span class="option-letter">D</span>
+      <span>Dependency Inversion</span>
+    </button></div>
+      <div class="explanation"><strong>Resposta: B — Single Responsibility.</strong> Cada classe deve ter uma única responsabilidade e, portanto, um único motivo para ser modificada. Isso aumenta coesão e reduz o impacto de mudanças.</div>
+    </div>
+
+    <div class="quiz-question" data-question="3">
+      <div class="question-text">
+        <span class="question-number">3</span>
+        <span>No contexto de SOLID, o que Dependency Inversion recomenda?</span>
+      </div>
+      
+      <div class="options">
+    <button class="option-btn" data-correct="false">
+      <span class="option-letter">A</span>
+      <span>Sempre usar a implementação mais concreta disponível</span>
+    </button>
+
+    <button class="option-btn" data-correct="true">
+      <span class="option-letter">B</span>
+      <span>Depender de abstrações (interfaces), não de implementações concretas</span>
+    </button>
+
+    <button class="option-btn" data-correct="false">
+      <span class="option-letter">C</span>
+      <span>Evitar qualquer tipo de dependência entre classes</span>
+    </button>
+
+    <button class="option-btn" data-correct="false">
+      <span class="option-letter">D</span>
+      <span>Inverter a ordem de declaração das classes no arquivo</span>
+    </button></div>
+      <div class="explanation"><strong>Resposta: B.</strong> Dependency Inversion diz: módulos de alto nível não devem depender de módulos de baixo nível — ambos devem depender de abstrações. Isso permite trocar implementações sem alterar quem as usa (ex: trocar PostgreSQL por MongoDB).</div>
+    </div></div>
+      <div class="quiz-score hidden" id="quiz-score">Pontuação: <span id="score-correct">0</span> / <span id="score-total">3</span> corretas</div>
+      <div class="quiz-controls"><button class="btn btn-primary" id="btn-restart" style="display:none;">Reiniciar Quiz</button></div>
+    </div>
+  </section>
+
+  <section id="exercise">
+    <h2>Exercício Prático — Refatorar com SOLID</h2>
+    <p>Você recebeu uma classe monolítica e deve refatorá-la aplicando Single Responsibility e Dependency Inversion.</p>
+    <ol><li>De: God Class → Para: Classes com responsabilidade única</li></ol>
+    
+    <div class="exercise-step">
+      <h4>De: God Class → Para: Classes com responsabilidade única</h4>
+      <p>Refatore a classe ReportGenerator que faz tudo: busca dados, formata, envia email, salva log.</p>
+      <pre><code>// ❌ Antes: God Class — faz tudo
+class ReportGenerator {
+  generate(userId) {
+    const user = db.query('SELECT * FROM users WHERE id = ?', [userId]);
+    const orders = db.query('SELECT * FROM orders WHERE user_id = ?', [userId]);
+    const html = `<h1>Relatório de ${user.name}</h1><ul>${orders.map(o => `<li>${o.total}</li>`).join('')}</ul>`;
+    emailService.send(user.email, 'Seu relatório', html);
+    logger.info(`Relatório gerado para ${userId}`);
+  }
+}
+
+// ✅ Depois: SRP + DIP
+class UserRepository {
+  constructor(db) { this.db = db; } // DIP: recebe abstração
+  findById(id) { return this.db.query('SELECT * FROM users WHERE id = ?', [id]); }
+  findOrders(userId) { return this.db.query('SELECT * FROM orders WHERE user_id = ?', [userId]); }
+}
+
+class ReportFormatter {
+  format(user, orders) { return `<h1>Relatório de ${user.name}</h1>...`; }
+}
+
+class ReportGenerator {
+  constructor(userRepo, formatter, emailService, logger) {
+    this.userRepo = userRepo;      // DIP: dependências injetadas
+    this.formatter = formatter;
+    this.emailService = emailService;
+    this.logger = logger;
+  }
+
+  async generate(userId) {
+    const user = await this.userRepo.findById(userId);
+    const orders = await this.userRepo.findOrders(userId);
+    const html = this.formatter.format(user, orders);
+    await this.emailService.send(user.email, 'Seu relatório', html);
+    this.logger.info(`Relatório gerado para ${userId}`);
+  }
+}</code></pre>
+    </div>
+    
+  </section>
+
+  <section id="wrapup">
+    <h2>Resumo e Próximos Passos</h2>
+    <div class="key-takeaways"><ul><li><strong>JavaScript usa herança prototipal.</strong> class é syntactic sugar — entender prototype chain é essencial.</li><li><strong>Prefira composição sobre herança.</strong> "Has-a" é mais flexível que "is-a" na maioria dos casos.</li><li><strong>#private fields</strong> e getters/setters oferecem encapsulamento real.</li><li><strong>SOLID não são regras — são heurísticas.</strong> Aplique com pragmatismo, não como dogma.</li></ul></div>
+    <div class="next-lesson">
+      <p style="margin-bottom:var(--space-xs);"><strong>Próxima lição:</strong> <a href="0010-solid-principles.html">Lição 0010 — SOLID Principles — Aprofundamento</a></p>
+      <p style="margin-bottom:0;font-size:0.9rem;color:var(--text-muted);">Na Fase 2, aplicaremos SOLID em profundidade, conectando com Design Patterns.</p>
+    </div>
+    <div class="callout" style="margin-top:var(--space-lg);">
+      <p><strong>💬 Dúvidas?</strong> Se algo não ficou claro, pergunte! O agente é seu professor e pode esclarecer qualquer dúvida, criar exercícios adicionais ou explicar de outro ângulo.</p>
+    </div>
+  </section>
+
+  <footer>
+    <p><strong>Lição 0009</strong> — OOP — Revisão Profunda + SOLID</p>
+    <p>Atualizado em <time datetime="2026-06-11">11 de Junho de 2026</time></p>
+    <p style="margin-top:var(--space-sm);">Parte do Backend Roadmap — Fase 1: DSA</p>
+  </footer>
+</div>
+
+<script>
+(function() {
+  const questions = document.querySelectorAll('.quiz-question');
+  const scoreEl = document.getElementById('quiz-score');
+  const scoreCorrectEl = document.getElementById('score-correct');
+  const scoreTotalEl = document.getElementById('score-total');
+  const restartBtn = document.getElementById('btn-restart');
+
+  let answered = new Set();
+  let correctCount = 0;
+
+  function updateScore() {
+    const total = questions.length;
+    scoreCorrectEl.textContent = correctCount;
+    scoreTotalEl.textContent = total;
+
+    if (answered.size === total) {
+      scoreEl.classList.remove('hidden');
+      restartBtn.style.display = 'inline-block';
+    }
+  }
+
+  function handleOptionClick(btn, questionEl) {
+    if (btn.disabled) return;
+
+    const qId = questionEl.dataset.question;
+    if (answered.has(qId)) return;
+    answered.add(qId);
+
+    const isCorrect = btn.dataset.correct === 'true';
+    const allButtons = questionEl.querySelectorAll('.option-btn');
+    const explanation = questionEl.querySelector('.explanation');
+
+    // Disable all buttons for this question
+    allButtons.forEach(b => {
+      b.disabled = true;
+      const bCorrect = b.dataset.correct === 'true';
+      if (bCorrect) {
+        b.classList.add('correct');
+      } else if (b === btn && !isCorrect) {
+        b.classList.add('incorrect');
+      }
+    });
+
+    if (isCorrect) {
+      correctCount++;
+    }
+
+    // Show explanation
+    explanation.classList.add('visible');
+
+    updateScore();
+  }
+
+  function resetQuiz() {
+    answered.clear();
+    correctCount = 0;
+    scoreEl.classList.add('hidden');
+    restartBtn.style.display = 'none';
+
+    questions.forEach(q => {
+      const buttons = q.querySelectorAll('.option-btn');
+      const explanation = q.querySelector('.explanation');
+
+      buttons.forEach(b => {
+        b.disabled = false;
+        b.classList.remove('correct', 'incorrect');
+      });
+
+      explanation.classList.remove('visible');
+    });
+  }
+
+  // Attach listeners
+  questions.forEach(q => {
+    const buttons = q.querySelectorAll('.option-btn');
+    buttons.forEach(btn => {
+      btn.addEventListener('click', () => handleOptionClick(btn, q));
+    });
+  });
+
+  restartBtn.addEventListener('click', resetQuiz);
+
+  // Initialize score total
+  scoreTotalEl.textContent = questions.length;
+})();
+</script>
+</body>
+</html>

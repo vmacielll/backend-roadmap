@@ -1,0 +1,1608 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lição 0001 — Arrays &amp; Hash Maps — Entendendo Complexidade de Tempo</title>
+<style>
+  /* ============================================================
+     CSS Variables & Theme
+     ============================================================ */
+  :root {
+    --bg-body: #fafafa;
+    --bg-card: #ffffff;
+    --bg-code: #1e1e2e;
+    --bg-inline: #f3f4f6;
+    --bg-callout: #fff8e1;
+    --bg-callout-border: #ffcc02;
+    --bg-success: #e8f5e9;
+    --bg-success-border: #4caf50;
+    --bg-error: #ffebee;
+    --bg-error-border: #f44336;
+    --bg-table-header: #f5f5f5;
+    --bg-table-row-alt: #fafafa;
+
+    --text-primary: #1a1a2e;
+    --text-secondary: #4a4a6a;
+    --text-muted: #6b6b8a;
+    --text-code: #e0e0e0;
+    --text-link: #2563eb;
+    --text-link-hover: #1d4ed8;
+
+    --border-color: #e5e7eb;
+    --border-radius: 8px;
+    --border-radius-lg: 12px;
+
+    --font-body: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --font-mono: "SF Mono", "Fira Code", "Cascadia Code", "Consolas", "Monaco", monospace;
+
+    --shadow-sm: 0 1px 2px rgba(0,0,0,0.04);
+    --shadow-md: 0 4px 12px rgba(0,0,0,0.06);
+    --shadow-lg: 0 8px 24px rgba(0,0,0,0.08);
+
+    --space-xs: 0.5rem;
+    --space-sm: 0.75rem;
+    --space-md: 1.25rem;
+    --space-lg: 2rem;
+    --space-xl: 3rem;
+    --space-xxl: 4rem;
+
+    --transition: 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  /* ============================================================
+     Reset & Base
+     ============================================================ */
+  *, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    font-size: 16px;
+  }
+
+  body {
+    font-family: var(--font-body);
+    background: var(--bg-body);
+    color: var(--text-primary);
+    line-height: 1.7;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ============================================================
+     Layout
+     ============================================================ */
+  .container {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: var(--space-lg) var(--space-md);
+  }
+
+  /* ============================================================
+     Typography
+     ============================================================ */
+  h1, h2, h3, h4 {
+    font-weight: 700;
+    line-height: 1.3;
+    color: var(--text-primary);
+    margin-bottom: var(--space-sm);
+  }
+
+  h1 {
+    font-size: 2rem;
+    letter-spacing: -0.02em;
+    margin-bottom: var(--space-xs);
+  }
+
+  h2 {
+    font-size: 1.5rem;
+    margin-top: var(--space-xl);
+    padding-bottom: var(--space-xs);
+    border-bottom: 2px solid var(--border-color);
+  }
+
+  h3 {
+    font-size: 1.2rem;
+    margin-top: var(--space-lg);
+  }
+
+  h4 {
+    font-size: 1rem;
+    margin-top: var(--space-md);
+  }
+
+  p {
+    margin-bottom: var(--space-md);
+    color: var(--text-secondary);
+  }
+
+  a {
+    color: var(--text-link);
+    text-decoration: none;
+    border-bottom: 1px solid transparent;
+    transition: border-color var(--transition), color var(--transition);
+  }
+
+  a:hover {
+    color: var(--text-link-hover);
+    border-bottom-color: var(--text-link-hover);
+  }
+
+  ul, ol {
+    margin-bottom: var(--space-md);
+    padding-left: var(--space-lg);
+    color: var(--text-secondary);
+  }
+
+  li {
+    margin-bottom: var(--space-xs);
+  }
+
+  strong {
+    color: var(--text-primary);
+    font-weight: 600;
+  }
+
+  /* ============================================================
+     Header
+     ============================================================ */
+  .lesson-header {
+    background: var(--bg-card);
+    border-radius: var(--border-radius-lg);
+    padding: var(--space-xl);
+    margin-bottom: var(--space-xl);
+    box-shadow: var(--shadow-md);
+    border: 1px solid var(--border-color);
+  }
+
+  .lesson-meta {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+    margin-bottom: var(--space-sm);
+    flex-wrap: wrap;
+  }
+
+  .badge {
+    display: inline-block;
+    padding: 0.25rem 0.6rem;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    background: #1e1e2e;
+    color: #fff;
+  }
+
+  .badge--secondary {
+    background: #e0e7ff;
+    color: #3730a3;
+  }
+
+  .lesson-title {
+    font-size: 2.25rem;
+    margin-bottom: var(--space-md);
+  }
+
+  .lesson-summary {
+    background: #f8fafc;
+    border-left: 4px solid var(--text-link);
+    padding: var(--space-md);
+    border-radius: 0 var(--border-radius) var(--border-radius) 0;
+    margin-bottom: var(--space-md);
+  }
+
+  .lesson-summary ul {
+    margin-bottom: 0;
+    padding-left: var(--space-md);
+  }
+
+  .lesson-summary li {
+    margin-bottom: var(--space-xs);
+  }
+
+  .lesson-summary li:last-child {
+    margin-bottom: 0;
+  }
+
+  .lesson-context {
+    font-size: 0.9rem;
+    color: var(--text-muted);
+    margin-bottom: 0;
+  }
+
+  .lesson-context a {
+    color: var(--text-muted);
+    border-bottom: 1px solid var(--text-muted);
+  }
+
+  .lesson-context a:hover {
+    color: var(--text-link);
+    border-bottom-color: var(--text-link);
+  }
+
+  /* ============================================================
+     Sections
+     ============================================================ */
+  section {
+    margin-bottom: var(--space-xl);
+  }
+
+  /* ============================================================
+     Tables
+     ============================================================ */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: var(--space-lg);
+    font-size: 0.95rem;
+    background: var(--bg-card);
+    border-radius: var(--border-radius);
+    overflow: hidden;
+    box-shadow: var(--shadow-sm);
+    border: 1px solid var(--border-color);
+  }
+
+  thead {
+    background: var(--bg-table-header);
+  }
+
+  th {
+    text-align: left;
+    padding: var(--space-sm) var(--space-md);
+    font-weight: 600;
+    color: var(--text-primary);
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    border-bottom: 2px solid var(--border-color);
+  }
+
+  td {
+    padding: var(--space-sm) var(--space-md);
+    border-bottom: 1px solid var(--border-color);
+    color: var(--text-secondary);
+    vertical-align: top;
+  }
+
+  tbody tr:nth-child(even) {
+    background: var(--bg-table-row-alt);
+  }
+
+  tbody tr:last-child td {
+    border-bottom: none;
+  }
+
+  code {
+    font-family: var(--font-mono);
+    font-size: 0.9em;
+    background: var(--bg-inline);
+    padding: 0.15em 0.4em;
+    border-radius: 4px;
+    color: var(--text-primary);
+  }
+
+  /* ============================================================
+     Code Blocks
+     ============================================================ */
+  pre {
+    background: var(--bg-code);
+    color: var(--text-code);
+    padding: var(--space-md);
+    border-radius: var(--border-radius);
+    overflow-x: auto;
+    margin-bottom: var(--space-lg);
+    font-family: var(--font-mono);
+    font-size: 0.9rem;
+    line-height: 1.6;
+    box-shadow: var(--shadow-md);
+    position: relative;
+  }
+
+  pre code {
+    background: none;
+    padding: 0;
+    color: inherit;
+    font-size: inherit;
+  }
+
+  /* Syntax highlighting colors */
+  .token-keyword { color: #ff79c6; }
+  .token-function { color: #8be9fd; }
+  .token-string { color: #f1fa8c; }
+  .token-number { color: #bd93f9; }
+  .token-comment { color: #6272a4; font-style: italic; }
+  .token-operator { color: #ff79c6; }
+  .token-punctuation { color: #f8f8f2; }
+  .token-property { color: #50fa7b; }
+
+  /* ============================================================
+     Callouts
+     ============================================================ */
+  .callout {
+    background: var(--bg-callout);
+    border-left: 4px solid var(--bg-callout-border);
+    padding: var(--space-md);
+    border-radius: 0 var(--border-radius) var(--border-radius) 0;
+    margin-bottom: var(--space-lg);
+    font-size: 0.95rem;
+  }
+
+  .callout p:last-child {
+    margin-bottom: 0;
+  }
+
+  .callout strong {
+    color: #b28704;
+  }
+
+  /* ============================================================
+     Glossary / Funções JS
+     ============================================================ */
+  .glossary-box {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: var(--border-radius-lg);
+    padding: var(--space-md) var(--space-lg);
+    margin-bottom: var(--space-xl);
+  }
+  .glossary-box h4 {
+    margin-top: 0;
+    cursor: pointer;
+    user-select: none;
+  }
+  .glossary-box h4::after {
+    content: ' ▾';
+    font-size: 0.85rem;
+    color: var(--text-muted);
+  }
+  .glossary-box.collapsed h4::after {
+    content: ' ▸';
+  }
+  .glossary-content { display: block; }
+  .glossary-box.collapsed .glossary-content { display: none; }
+  .glossary-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; margin-bottom: 0; box-shadow: none; border: none; }
+  .glossary-table th { font-size: 0.78rem; padding: 0.4rem 0.6rem; }
+  .glossary-table td { padding: 0.35rem 0.6rem; vertical-align: top; }
+  .glossary-table code { font-size: 0.82rem; }
+  .func-sig { white-space: nowrap; }
+  .func-desc { min-width: 0; }
+
+  /* ============================================================
+     Growth Curve Visual (ASCII Art)
+     ============================================================ */
+  .growth-chart {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: var(--border-radius);
+    padding: var(--space-md);
+    margin-bottom: var(--space-lg);
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    line-height: 1.5;
+    overflow-x: auto;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .growth-chart pre {
+    background: none;
+    color: var(--text-primary);
+    padding: 0;
+    margin: 0;
+    box-shadow: none;
+    font-size: 0.85rem;
+  }
+
+  .growth-label {
+    display: inline-block;
+    width: 80px;
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+
+  .growth-bar {
+    display: inline-block;
+    height: 14px;
+    border-radius: 2px;
+    margin-right: 8px;
+    vertical-align: middle;
+  }
+
+  .bar-1 { background: #4caf50; width: 20px; }
+  .bar-log { background: #2196f3; width: 60px; }
+  .bar-n { background: #ff9800; width: 120px; }
+  .bar-nlog { background: #ff5722; width: 200px; }
+  .bar-n2 { background: #f44336; width: 380px; }
+
+  /* ============================================================
+     Diagrams
+     ============================================================ */
+  .diagram {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: var(--border-radius);
+    padding: var(--space-md);
+    margin-bottom: var(--space-lg);
+    text-align: center;
+    font-family: var(--font-mono);
+    font-size: 0.9rem;
+    line-height: 1.8;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .diagram-box {
+    display: inline-block;
+    padding: 0.5rem 1rem;
+    border: 2px solid var(--text-link);
+    border-radius: var(--border-radius);
+    margin: 0.25rem;
+    background: #eff6ff;
+    color: var(--text-primary);
+    font-weight: 600;
+  }
+
+  .diagram-arrow {
+    color: var(--text-muted);
+    font-size: 1.2rem;
+    margin: 0 0.5rem;
+  }
+
+  /* ============================================================
+     Quiz
+     ============================================================ */
+  .quiz-container {
+    background: var(--bg-card);
+    border-radius: var(--border-radius-lg);
+    padding: var(--space-xl);
+    box-shadow: var(--shadow-md);
+    border: 1px solid var(--border-color);
+  }
+
+  .quiz-question {
+    margin-bottom: var(--space-xl);
+    padding-bottom: var(--space-lg);
+    border-bottom: 1px solid var(--border-color);
+  }
+
+  .quiz-question:last-child {
+    border-bottom: none;
+    margin-bottom: 0;
+    padding-bottom: 0;
+  }
+
+  .question-number {
+    display: inline-block;
+    background: var(--text-link);
+    color: #fff;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    text-align: center;
+    line-height: 28px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    margin-right: var(--space-xs);
+  }
+
+  .question-text {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: var(--space-md);
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-xs);
+  }
+
+  .question-text pre {
+    margin-top: var(--space-sm);
+    margin-bottom: 0;
+  }
+
+  .options {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+    margin-bottom: var(--space-md);
+  }
+
+  .option-btn {
+    text-align: left;
+    padding: var(--space-sm) var(--space-md);
+    border: 2px solid var(--border-color);
+    border-radius: var(--border-radius);
+    background: var(--bg-card);
+    cursor: pointer;
+    font-family: var(--font-body);
+    font-size: 1rem;
+    color: var(--text-secondary);
+    transition: all var(--transition);
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+  }
+
+  .option-btn:hover:not(:disabled) {
+    border-color: var(--text-link);
+    background: #eff6ff;
+    transform: translateX(4px);
+  }
+
+  .option-btn:disabled {
+    cursor: default;
+    opacity: 0.9;
+  }
+
+  .option-btn.correct {
+    border-color: var(--bg-success-border);
+    background: var(--bg-success);
+    color: #1b5e20;
+  }
+
+  .option-btn.incorrect {
+    border-color: var(--bg-error-border);
+    background: var(--bg-error);
+    color: #b71c1c;
+  }
+
+  .option-letter {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    border: 2px solid var(--border-color);
+    font-weight: 700;
+    font-size: 0.85rem;
+    flex-shrink: 0;
+    color: var(--text-muted);
+  }
+
+  .option-btn.correct .option-letter {
+    border-color: var(--bg-success-border);
+    color: var(--bg-success-border);
+  }
+
+  .option-btn.incorrect .option-letter {
+    border-color: var(--bg-error-border);
+    color: var(--bg-error-border);
+  }
+
+  .explanation {
+    display: none;
+    background: #f0f9ff;
+    border-left: 4px solid var(--text-link);
+    padding: var(--space-md);
+    border-radius: 0 var(--border-radius) var(--border-radius) 0;
+    font-size: 0.95rem;
+    color: var(--text-secondary);
+    margin-top: var(--space-sm);
+    animation: fadeIn 0.3s ease;
+  }
+
+  .explanation.visible {
+    display: block;
+  }
+
+  .explanation strong {
+    color: var(--text-primary);
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .quiz-score {
+    text-align: center;
+    font-size: 1.2rem;
+    font-weight: 700;
+    padding: var(--space-md);
+    background: var(--bg-table-header);
+    border-radius: var(--border-radius);
+    margin-bottom: var(--space-md);
+  }
+
+  .quiz-score.hidden {
+    display: none;
+  }
+
+  .quiz-controls {
+    text-align: center;
+  }
+
+  .btn {
+    display: inline-block;
+    padding: var(--space-sm) var(--space-lg);
+    border-radius: var(--border-radius);
+    font-family: var(--font-body);
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    border: 2px solid transparent;
+    transition: all var(--transition);
+  }
+
+  .btn-primary {
+    background: var(--text-link);
+    color: #fff;
+    border-color: var(--text-link);
+  }
+
+  .btn-primary:hover {
+    background: var(--text-link-hover);
+    border-color: var(--text-link-hover);
+    transform: translateY(-1px);
+    box-shadow: var(--shadow-md);
+  }
+
+  .btn-primary:active {
+    transform: translateY(0);
+  }
+
+  /* ============================================================
+     Exercise
+     ============================================================ */
+  .exercise-step {
+    background: var(--bg-card);
+    border-radius: var(--border-radius);
+    padding: var(--space-md);
+    margin-bottom: var(--space-md);
+    border: 1px solid var(--border-color);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .exercise-step h4 {
+    margin-top: 0;
+    margin-bottom: var(--space-sm);
+    color: var(--text-link);
+  }
+
+  .try-it {
+    background: #f0fdf4;
+    border: 2px dashed #22c55e;
+    border-radius: var(--border-radius);
+    padding: var(--space-md);
+    margin-top: var(--space-lg);
+  }
+
+  .try-it h4 {
+    margin-top: 0;
+    color: #15803d;
+  }
+
+  .try-it p {
+    margin-bottom: var(--space-sm);
+  }
+
+  /* ============================================================
+     Wrap-up & Footer
+     ============================================================ */
+  .key-takeaways {
+    background: var(--bg-card);
+    border-radius: var(--border-radius-lg);
+    padding: var(--space-lg);
+    box-shadow: var(--shadow-sm);
+    border: 1px solid var(--border-color);
+  }
+
+  .key-takeaways ul {
+    margin-bottom: 0;
+  }
+
+  .next-lesson {
+    background: #eff6ff;
+    border-radius: var(--border-radius);
+    padding: var(--space-md);
+    margin-top: var(--space-lg);
+    text-align: center;
+  }
+
+  .next-lesson a {
+    font-weight: 600;
+  }
+
+  footer {
+    margin-top: var(--space-xxl);
+    padding-top: var(--space-lg);
+    border-top: 2px solid var(--border-color);
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 0.9rem;
+  }
+
+  footer a {
+    color: var(--text-muted);
+  }
+
+  /* ============================================================
+     Print Styles
+     ============================================================ */
+  @media print {
+    body {
+      background: #fff;
+      font-size: 12pt;
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 100%;
+      padding: 0;
+    }
+
+    .lesson-header,
+    .quiz-container,
+    .key-takeaways,
+    .exercise-step,
+    .diagram,
+    .growth-chart,
+    .callout {
+      box-shadow: none;
+      border: 1px solid #ccc;
+    }
+
+    pre {
+      background: #f5f5f5;
+      color: #000;
+      box-shadow: none;
+      border: 1px solid #ddd;
+      white-space: pre-wrap;
+      word-wrap: break-word;
+    }
+
+    .option-btn {
+      border: 1px solid #ccc;
+      background: #fff;
+    }
+
+    .explanation {
+      display: block !important;
+      border: 1px solid #ccc;
+      background: #f9f9f9;
+    }
+
+    .btn,
+    .quiz-controls {
+      display: none;
+    }
+
+    h2 {
+      page-break-after: avoid;
+    }
+
+    .quiz-question {
+      page-break-inside: avoid;
+    }
+
+    a {
+      color: #000;
+      text-decoration: underline;
+    }
+
+    a[href]::after {
+      content: " (" attr(href) ")";
+      font-size: 0.8em;
+      color: #666;
+    }
+  }
+
+  /* ============================================================
+     Responsive
+     ============================================================ */
+  @media (max-width: 640px) {
+    .lesson-title {
+      font-size: 1.6rem;
+    }
+
+    h2 {
+      font-size: 1.25rem;
+    }
+
+    .container {
+      padding: var(--space-md);
+    }
+
+    .lesson-header {
+      padding: var(--space-lg);
+    }
+
+    .bar-n2 {
+      width: 200px;
+    }
+
+    .bar-nlog {
+      width: 120px;
+    }
+
+    .bar-n {
+      width: 80px;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <!-- ============================================================
+       HEADER
+       ============================================================ -->
+  <header class="lesson-header">
+    <div class="lesson-meta">
+      <span class="badge">Lição 0001</span>
+      <span class="badge badge--secondary">~1 hora</span>
+      <span class="badge badge--secondary">Fase 1: DSA</span>
+    </div>
+    <h1 class="lesson-title">Arrays &amp; Hash Maps — Entendendo Complexidade de Tempo</h1>
+
+    <div class="lesson-summary">
+      <ul>
+        <li><strong>Big O Notation:</strong> Como medir o "custo" de um algoritmo quando os dados crescem.</li>
+        <li><strong>Arrays em JS:</strong> Operações comuns, custos escondidos e armadilhas de performance.</li>
+        <li><strong>Hash Maps:</strong> Como <code>Map</code>, <code>Set</code> e <code>Object</code> oferecem busca em tempo constante.</li>
+      </ul>
+    </div>
+
+    <p class="lesson-context">
+      Esta lição faz parte da Fase 1: Fundamentos de DSA do nosso
+      Backend Roadmap.
+      Pré-requisito: familiaridade básica com JavaScript.
+    </p>
+  </header>
+
+  <!-- ============================================================
+       GLOSSÁRIO: Funções JS desta aula
+       ============================================================ -->
+  <div class="glossary-box" id="glossary">
+    <h4 onclick="document.getElementById('glossary').classList.toggle('collapsed')">
+      📖 Glossário: funções JavaScript usadas nesta aula
+    </h4>
+    <div class="glossary-content">
+      <p style="margin-bottom: 0.5rem; font-size: 0.9rem; color: var(--text-muted);">
+        Clique no título para expandir/recolher. Consulte durante a aula sempre que uma função não for familiar.
+      </p>
+      <table class="glossary-table">
+        <thead>
+          <tr><th>Função / Sintaxe</th><th>O que faz</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="func-sig"><code>.push(item)</code></td><td class="func-desc">Adiciona <code>item</code> ao <strong>final</strong> do array e retorna o novo tamanho.</td></tr>
+          <tr><td class="func-sig"><code>.pop()</code></td><td class="func-desc">Remove e retorna o <strong>último</strong> elemento do array.</td></tr>
+          <tr><td class="func-sig"><code>.unshift(item)</code></td><td class="func-desc">Adiciona <code>item</code> ao <strong>início</strong> do array. Move todos os elementos uma posição à frente.</td></tr>
+          <tr><td class="func-sig"><code>.shift()</code></td><td class="func-desc">Remove e retorna o <strong>primeiro</strong> elemento. Move todos os demais uma posição atrás.</td></tr>
+          <tr><td class="func-sig"><code>arr[i]</code></td><td class="func-desc">Acesso por índice: lê ou escreve o elemento na posição <code>i</code> (começando do 0).</td></tr>
+          <tr><td class="func-sig"><code>.includes(valor)</code></td><td class="func-desc">Retorna <code>true</code> se o array contém <code>valor</code>, <code>false</code> caso contrário. Percorre o array inteiro (O(n)).</td></tr>
+          <tr><td class="func-sig"><code>.indexOf(valor)</code></td><td class="func-desc">Retorna o índice (posição) de <code>valor</code> no array, ou <code>-1</code> se não encontrado. Também O(n).</td></tr>
+          <tr><td class="func-sig"><code>.find(fn)</code></td><td class="func-desc">Retorna o <strong>primeiro</strong> elemento que satisfaz a função <code>fn</code>. O(n).</td></tr>
+          <tr><td class="func-sig"><code>.splice(início, qtd)</code></td><td class="func-desc">Remove <code>qtd</code> elementos a partir do <code>início</code>. Elementos à direita são deslocados (O(n)).</td></tr>
+          <tr><td class="func-sig"><code>.reverse()</code></td><td class="func-desc">Inverte a ordem dos elementos no próprio array (modifica o original). O(n).</td></tr>
+          <tr><td class="func-sig"><code>.sort(fn?)</code></td><td class="func-desc">Ordena os elementos no próprio array. Opcionalmente aceita função de comparação. O(n log n).</td></tr>
+          <tr><td class="func-sig"><code>for (const x of arr)</code></td><td class="func-desc">Percorre cada elemento do array <code>arr</code>, atribuindo cada valor à variável <code>x</code>.</td></tr>
+          <tr><td class="func-sig"><code>new Map()</code></td><td class="func-desc">Cria um mapa chave→valor. Diferente de <code>{}</code>, aceita <strong>qualquer tipo</strong> como chave e preserva ordem de inserção.</td></tr>
+          <tr><td class="func-sig"><code>map.set(chave, valor)</code></td><td class="func-desc">Armazena <code>valor</code> sob <code>chave</code> no Map.</td></tr>
+          <tr><td class="func-sig"><code>map.get(chave)</code></td><td class="func-desc">Recupera o valor armazenado sob <code>chave</code>. Retorna <code>undefined</code> se não existir.</td></tr>
+          <tr><td class="func-sig"><code>map.has(chave)</code></td><td class="func-desc">Retorna <code>true</code> se a chave existe no Map, <code>false</code> caso contrário. O(1).</td></tr>
+          <tr><td class="func-sig"><code>map.size</code></td><td class="func-desc">Propriedade (não função) que retorna quantos pares chave→valor o Map contém.</td></tr>
+          <tr><td class="func-sig"><code>new Set()</code></td><td class="func-desc">Cria um conjunto que armazena apenas <strong>valores únicos</strong> (sem duplicatas).</td></tr>
+          <tr><td class="func-sig"><code>set.add(valor)</code></td><td class="func-desc">Adiciona <code>valor</code> ao Set. Se já existir, não faz nada (sem erro). Retorna o próprio Set.</td></tr>
+          <tr><td class="func-sig"><code>set.has(valor)</code></td><td class="func-desc">Retorna <code>true</code> se o valor está no Set, <code>false</code> caso contrário. O(1).</td></tr>
+          <tr><td class="func-sig"><code>Array.from(alvo, fn?)</code></td><td class="func-desc">Cria um array a partir de um objeto iterável ou array-like. Se <code>fn</code> fornecida, aplica-a a cada elemento (como <code>.map()</code>).</td></tr>
+          <tr><td class="func-sig"><code>Math.random()</code></td><td class="func-desc">Retorna número decimal pseudoaleatório entre 0 (inclusive) e 1 (exclusive).</td></tr>
+          <tr><td class="func-sig"><code>Math.floor(x)</code></td><td class="func-desc">Arredonda <code>x</code> para baixo até o inteiro mais próximo. Ex: <code>3.7 → 3</code>.</td></tr>
+          <tr><td class="func-sig"><code>Date.now()</code></td><td class="func-desc">Retorna o timestamp atual em milissegundos desde 1970-01-01 (epoch UNIX).</td></tr>
+          <tr><td class="func-sig"><code>console.time(label)</code></td><td class="func-desc">Inicia um cronômetro com o rótulo <code>label</code>. Use com <code>.timeEnd()</code> para medir duração.</td></tr>
+          <tr><td class="func-sig"><code>console.timeEnd(label)</code></td><td class="func-desc">Para o cronômetro <code>label</code> e imprime o tempo decorrido em ms no console.</td></tr>
+          <tr><td class="func-sig"><code>`texto ${expr}`</code></td><td class="func-desc">Template literal: string multilinha com interpolação. <code>${...}</code> avalia a expressão e insere o resultado.</td></tr>
+          <tr><td class="func-sig"><code>for (const [k, v] of map)</code></td><td class="func-desc">Itera sobre um Map extraindo chave e valor via <strong>destructuring</strong> de array.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       SECTION 1: Por que Big O importa?
+       ============================================================ -->
+  <section id="sec1">
+    <h2>1. Por que Big O importa?</h2>
+
+    <p>
+      Imagine que você escreveu uma feature que funciona perfeitamente com 10 itens de teste.
+      No dia do lançamento, a produção recebe 10.000 itens… e a página trava.
+      O que aconteceu?
+    </p>
+
+    <p>
+      O problema raramente é "o código está lento". O problema é que <strong>o código não escala</strong>.
+      Big O notation é a linguagem que usamos para descrever <em>como um algoritmo se comporta quando a entrada cresce</em>.
+      Não é sobre milissegundos absolutos — é sobre a <em>relação</em> entre tamanho da entrada e trabalho necessário.
+    </p>
+
+    <h3>As notações mais comuns</h3>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Notação</th>
+          <th>Nome</th>
+          <th>Exemplo em JS</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>O(1)</code></td>
+          <td>Constante</td>
+          <td>Acesso por índice: <code>arr[5]</code></td>
+        </tr>
+        <tr>
+          <td><code>O(log n)</code></td>
+          <td>Logarítmica</td>
+          <td>Busca binária</td>
+        </tr>
+        <tr>
+          <td><code>O(n)</code></td>
+          <td>Linear</td>
+          <td><code>array.find()</code>, <code>array.includes()</code></td>
+        </tr>
+        <tr>
+          <td><code>O(n log n)</code></td>
+          <td>Linearítmica</td>
+          <td>Quicksort, Mergesort</td>
+        </tr>
+        <tr>
+          <td><code>O(n²)</code></td>
+          <td>Quadrática</td>
+          <td>Loops aninhados</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3>Como os custos crescem (visual)</h3>
+
+    <div class="growth-chart">
+      <div style="margin-bottom: 8px; font-weight: 600; color: var(--text-primary);">Comparação visual para n = 100:</div>
+      <div style="display: flex; align-items: center; margin-bottom: 6px;">
+        <span class="growth-label">O(1)</span>
+        <span class="growth-bar bar-1"></span>
+        <span style="color: var(--text-muted);">1</span>
+      </div>
+      <div style="display: flex; align-items: center; margin-bottom: 6px;">
+        <span class="growth-label">O(log n)</span>
+        <span class="growth-bar bar-log"></span>
+        <span style="color: var(--text-muted);">~7</span>
+      </div>
+      <div style="display: flex; align-items: center; margin-bottom: 6px;">
+        <span class="growth-label">O(n)</span>
+        <span class="growth-bar bar-n"></span>
+        <span style="color: var(--text-muted);">100</span>
+      </div>
+      <div style="display: flex; align-items: center; margin-bottom: 6px;">
+        <span class="growth-label">O(n log n)</span>
+        <span class="growth-bar bar-nlog"></span>
+        <span style="color: var(--text-muted);">~700</span>
+      </div>
+      <div style="display: flex; align-items: center;">
+        <span class="growth-label">O(n²)</span>
+        <span class="growth-bar bar-n2"></span>
+        <span style="color: var(--text-muted);">10.000</span>
+      </div>
+    </div>
+
+    <p>
+      Note como <code>O(n²)</code> explode. Um algoritmo quadrático que leva 1 segundo para 1.000 itens
+      pode levar <strong>100 segundos</strong> para 10.000 itens. Já um algoritmo <code>O(n)</code> levaria apenas 10 segundos.
+    </p>
+
+    <div class="callout">
+      <p><strong>💡 Dica mental:</strong> Ignore constantes e termos menores. <code>O(2n + 5)</code> vira <code>O(n)</code>.
+      O que importa é o comportamento quando <code>n → ∞</code>.</p>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       SECTION 2: Arrays no JavaScript
+       ============================================================ -->
+  <section id="sec2">
+    <h2>2. Arrays no JavaScript</h2>
+
+    <p>
+      Em JavaScript, arrays são <em>objetos especiais</em> com chaves numéricas e uma propriedade <code>length</code>.
+      O motor V8 (Chrome, Node.js) os otimiza internamente para comportamento de arrays contíguos em memória —
+      mas isso depende de você usá-los "retos" (sem misturar tipos ou criar buracos).
+    </p>
+
+    <h3>Custo das operações</h3>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Operação</th>
+          <th>Big O</th>
+          <th>Por quê?</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>push()</code></td>
+          <td><code>O(1)</code></td>
+          <td>Adiciona no final. V8 expande a alocação ocasionalmente, mas amortizado é constante.</td>
+        </tr>
+        <tr>
+          <td><code>pop()</code></td>
+          <td><code>O(1)</code></td>
+          <td>Remove do final. Apenas decrementa <code>length</code>.</td>
+        </tr>
+        <tr>
+          <td><code>unshift()</code></td>
+          <td><code>O(n)</code></td>
+          <td>Insere no início. <strong>Todos</strong> os elementos precisam ser reindexados.</td>
+        </tr>
+        <tr>
+          <td><code>shift()</code></td>
+          <td><code>O(n)</code></td>
+          <td>Remove do início. Mesmo problema de reindexação.</td>
+        </tr>
+        <tr>
+          <td><code>arr[i]</code></td>
+          <td><code>O(1)</code></td>
+          <td>Acesso direto por índice — o endereço de memória é calculado instantaneamente.</td>
+        </tr>
+        <tr>
+          <td><code>indexOf()</code> / <code>includes()</code></td>
+          <td><code>O(n)</code></td>
+          <td>Varredura linear. Pior caso: o item está no final ou não existe.</td>
+        </tr>
+        <tr>
+          <td><code>splice(i, 1)</code></td>
+          <td><code>O(n)</code></td>
+          <td>Remove no meio e desloca todos os elementos seguintes.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3>Exemplos de código</h3>
+
+    <pre><code><span class="token-comment">// O(1) — Acesso direto por índice (posição no array)</span>
+<span class="token-keyword">const</span> <span class="token-property">arr</span> <span class="token-operator">=</span> [<span class="token-number">10</span>, <span class="token-number">20</span>, <span class="token-number">30</span>, <span class="token-number">40</span>];
+<span class="token-keyword">const</span> <span class="token-property">terceiro</span> <span class="token-operator">=</span> <span class="token-property">arr</span>[<span class="token-number">2</span>]; <span class="token-comment">// 30 — arr[0]=10, arr[1]=20, arr[2]=30</span>
+
+<span class="token-comment">// O(1) — .push() adiciona ao FINAL do array</span>
+<span class="token-property">arr</span>.<span class="token-function">push</span>(<span class="token-number">50</span>); <span class="token-comment">// arr agora é [10, 20, 30, 40, 50]</span>
+
+<span class="token-comment">// O(n) — .includes() percorre o array do início ao fim procurando o valor</span>
+<span class="token-keyword">const</span> <span class="token-property">temTrinta</span> <span class="token-operator">=</span> <span class="token-property">arr</span>.<span class="token-function">includes</span>(<span class="token-number">30</span>); <span class="token-comment">// true — encontrou 30 no array</span>
+
+<span class="token-comment">// O(n) — .shift() remove o PRIMEIRO elemento e reindexa tudo</span>
+<span class="token-keyword">const</span> <span class="token-property">primeiro</span> <span class="token-operator">=</span> <span class="token-property">arr</span>.<span class="token-function">shift</span>(); <span class="token-comment">// retorna 10, arr vira [20, 30, 40, 50]</span>
+
+<span class="token-comment">// O(n) — .splice(1, 1) remove 1 elemento a partir do índice 1</span>
+<span class="token-property">arr</span>.<span class="token-function">splice</span>(<span class="token-number">1</span>, <span class="token-number">1</span>); <span class="token-comment">// remove arr[1] (30), arr vira [20, 40, 50]</span></code></pre>
+
+    <div class="callout">
+      <p><strong>⚠️ Cuidado com <code>unshift()</code> em loops — é O(n²) disfarçado!</strong></p>
+      <p style="margin-top: 8px;">
+        Se você chama <code>unshift()</code> dentro de um loop que itera <code>n</code> vezes,
+        cada <code>unshift()</code> custa <code>O(n)</code>. Total: <code>O(n²)</code>.
+        Prefira <code>push()</code> e depois <code>reverse()</code> (que custa <code>O(n)</code>) se precisar inverter.
+      </p>
+    </div>
+
+    <pre><code><span class="token-comment">// ❌ Evite: O(n²) — unshift dentro de loop</span>
+<span class="token-keyword">const</span> <span class="token-property">resultado</span> <span class="token-operator">=</span> [];
+<span class="token-keyword">for</span> (<span class="token-keyword">const</span> <span class="token-property">item</span> <span class="token-keyword">of</span> <span class="token-property">dados</span>) {  <span class="token-comment">// for..of: itera cada elemento de 'dados'</span>
+  <span class="token-property">resultado</span>.<span class="token-function">unshift</span>(<span class="token-property">item</span>); <span class="token-comment">// O(n): insere no início, reindexa tudo</span>
+}
+
+<span class="token-comment">// ✅ Prefira: O(n) total — push no final + reverse no fim</span>
+<span class="token-keyword">const</span> <span class="token-property">resultado</span> <span class="token-operator">=</span> [];
+<span class="token-keyword">for</span> (<span class="token-keyword">const</span> <span class="token-property">item</span> <span class="token-keyword">of</span> <span class="token-property">dados</span>) {
+  <span class="token-property">resultado</span>.<span class="token-function">push</span>(<span class="token-property">item</span>); <span class="token-comment">// O(1): adiciona ao final (rápido)</span>
+}
+<span class="token-property">resultado</span>.<span class="token-function">reverse</span>(); <span class="token-comment">// O(n): inverte a ordem — último vira primeiro</span></code></pre>
+  </section>
+
+  <!-- ============================================================
+       SECTION 3: Hash Maps no JavaScript
+       ============================================================ -->
+  <section id="sec3">
+    <h2>3. Hash Maps no JavaScript</h2>
+
+    <p>
+      Um <strong>hash map</strong> é uma estrutura que mapeia chaves para valores usando uma <em>função hash</em>.
+      A função transforma a chave em um índice numérico ("hash") que aponta para um "bucket" onde o valor está armazenado.
+      Na média, essa tradução é tão rápida que consideramos as operações de leitura e escrita como <code>O(1)</code>.
+    </p>
+
+    <h3>Como funciona (simplificado)</h3>
+
+    <div class="diagram">
+      <div class="diagram-box">Chave "email"</div>
+      <span class="diagram-arrow">→</span>
+      <div class="diagram-box">Função Hash</div>
+      <span class="diagram-arrow">→</span>
+      <div class="diagram-box">Índice 42</div>
+      <span class="diagram-arrow">→</span>
+      <div class="diagram-box">Bucket[42] = "user@ex.com"</div>
+    </div>
+
+    <p>
+      Em JavaScript, temos várias implementações de hash maps:
+    </p>
+
+    <ul>
+      <li><strong><code>Object</code></strong> — O clássico. Chaves são strings ou symbols. Herança de protótipo pode causar bugs.</li>
+      <li><strong><code>Map</code></strong> — Chaves de <em>qualquer tipo</em>, preserva ordem de inserção, tem <code>.size</code>, iterável.</li>
+      <li><strong><code>Set</code></strong> — Apenas valores únicos. Ideal para deduplicação e verificação de existência.</li>
+      <li><strong><code>WeakMap</code> / <code>WeakSet</code></strong> — Chaves são objetos (não primitivos). Permitem garbage collection.</li>
+    </ul>
+
+    <h3>Custo das operações (média)</h3>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Operação</th>
+          <th>Object</th>
+          <th>Map</th>
+          <th>Set</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Inserir</td>
+          <td><code>O(1)</code></td>
+          <td><code>O(1)</code></td>
+          <td><code>O(1)</code></td>
+        </tr>
+        <tr>
+          <td>Buscar</td>
+          <td><code>O(1)</code></td>
+          <td><code>O(1)</code></td>
+          <td><code>O(1)</code></td>
+        </tr>
+        <tr>
+          <td>Remover</td>
+          <td><code>O(1)</code></td>
+          <td><code>O(1)</code></td>
+          <td><code>O(1)</code></td>
+        </tr>
+        <tr>
+          <td>Verificar existência</td>
+          <td><code>in</code> / <code>hasOwnProperty</code></td>
+          <td><code>.has()</code></td>
+          <td><code>.has()</code></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3>Quando usar <code>Map</code> vs <code>Object</code></h3>
+
+    <pre><code><span class="token-comment">// ✅ Use Map: chave→valor com qualquer tipo de chave</span>
+<span class="token-keyword">const</span> <span class="token-property">cache</span> <span class="token-operator">=</span> <span class="token-keyword">new</span> <span class="token-function">Map</span>();          <span class="token-comment">// new Map() cria um mapa vazio</span>
+<span class="token-property">cache</span>.<span class="token-function">set</span>(<span class="token-string">"user_123"</span>, { <span class="token-property">name</span>: <span class="token-string">"Ana"</span> });  <span class="token-comment">// .set(chave, valor) — armazena</span>
+<span class="token-property">cache</span>.<span class="token-function">set</span>(<span class="token-number">42</span>, <span class="token-string">"resposta"</span>);                <span class="token-comment">// chave numérica é OK no Map</span>
+<span class="token-property">cache</span>.<span class="token-function">set</span>({}, <span class="token-string">"objeto como chave"</span>);      <span class="token-comment">// até objeto como chave funciona</span>
+
+<span class="token-keyword">const</span> <span class="token-property">usuario</span> <span class="token-operator">=</span> <span class="token-property">cache</span>.<span class="token-function">get</span>(<span class="token-string">"user_123"</span>); <span class="token-comment">// .get(chave) — recupera, O(1)</span>
+<span class="token-keyword">const</span> <span class="token-property">tamanho</span> <span class="token-operator">=</span> <span class="token-property">cache</span>.<span class="token-property">size</span>;        <span class="token-comment">// .size — quantos pares, sem herança</span>
+
+<span class="token-comment">// ✅ Use Object quando precisar de JSON.stringify direto</span>
+<span class="token-comment">//    ou quando a estrutura é fixa e conhecida</span>
+<span class="token-keyword">const</span> <span class="token-property">config</span> <span class="token-operator">=</span> { <span class="token-property">port</span>: <span class="token-number">3000</span>, <span class="token-property">env</span>: <span class="token-string">"dev"</span> };  <span class="token-comment">// objeto literal: chaves sempre strings</span>
+
+<span class="token-comment">// ✅ Use Set: conjunto de valores únicos (sem duplicatas)</span>
+<span class="token-keyword">const</span> <span class="token-property">tags</span> <span class="token-operator">=</span> <span class="token-keyword">new</span> <span class="token-function">Set</span>([<span class="token-string">"js"</span>, <span class="token-string">"node"</span>, <span class="token-string">"js"</span>]); <span class="token-comment">// "js" duplicado é ignorado</span>
+<span class="token-property">tags</span>.<span class="token-function">add</span>(<span class="token-string">"react"</span>);                   <span class="token-comment">// .add(valor) — insere (ignora se já existe)</span>
+<span class="token-keyword">const</span> <span class="token-property">temNode</span> <span class="token-operator">=</span> <span class="token-property">tags</span>.<span class="token-function">has</span>(<span class="token-string">"node"</span>);   <span class="token-comment">// .has(valor) — verifica existência, O(1)</span></code></pre>
+
+    <h3>Refatoração: antes e depois</h3>
+
+    <p><strong>Problema:</strong> Verificar se um email já existe em uma lista de 10.000 usuários.</p>
+
+    <pre><code><span class="token-comment">// ❌ Antes: O(n) — includes() varre o array inteiro</span>
+<span class="token-keyword">const</span> <span class="token-property">users</span> <span class="token-operator">=</span> [<span class="token-string">"a@ex.com"</span>, <span class="token-string">"b@ex.com"</span>, ...]; <span class="token-comment">// ... = 10.000 emails</span>
+<span class="token-keyword">function</span> <span class="token-function">isRegistered</span>(<span class="token-property">email</span>) {
+  <span class="token-keyword">return</span> <span class="token-property">users</span>.<span class="token-function">includes</span>(<span class="token-property">email</span>); <span class="token-comment">// percorre até 10.000 posições</span>
+}
+
+<span class="token-comment">// ✅ Depois: O(1) — Set.has() usa tabela hash, acesso direto</span>
+<span class="token-keyword">const</span> <span class="token-property">userSet</span> <span class="token-operator">=</span> <span class="token-keyword">new</span> <span class="token-function">Set</span>(<span class="token-property">users</span>);  <span class="token-comment">// constroi Set a partir do array</span>
+<span class="token-keyword">function</span> <span class="token-function">isRegistered</span>(<span class="token-property">email</span>) {
+  <span class="token-keyword">return</span> <span class="token-property">userSet</span>.<span class="token-function">has</span>(<span class="token-property">email</span>);  <span class="token-comment">// .has() consulta o hash, O(1) em média</span>
+}</code></pre>
+
+    <div class="callout">
+      <p><strong>💡 Regra prática:</strong> Se você está usando <code>.find()</code>, <code>.includes()</code> ou <code>indexOf()</code>
+      dentro de um loop que roda muitas vezes, pergunte-se: "Um <code>Set</code> ou <code>Map</code> resolveria isso em <code>O(1)</code>?"</p>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       SECTION 4: Quiz
+       ============================================================ -->
+  <section id="sec4">
+    <h2>4. Quiz — Teste seus conhecimentos</h2>
+
+    <div class="quiz-container">
+      <div id="quiz-content">
+
+        <!-- Q1 -->
+        <div class="quiz-question" data-question="1">
+          <div class="question-text">
+            <span class="question-number">1</span>
+            <span>Qual é a complexidade de tempo de <code>array.includes(item)</code>?</span>
+          </div>
+          <div class="options">
+            <button class="option-btn" data-correct="false">
+              <span class="option-letter">A</span>
+              <span><code>O(1)</code></span>
+            </button>
+            <button class="option-btn" data-correct="false">
+              <span class="option-letter">B</span>
+              <span><code>O(log n)</code></span>
+            </button>
+            <button class="option-btn" data-correct="true">
+              <span class="option-letter">C</span>
+              <span><code>O(n)</code></span>
+            </button>
+            <button class="option-btn" data-correct="false">
+              <span class="option-letter">D</span>
+              <span><code>O(n²)</code></span>
+            </button>
+          </div>
+          <div class="explanation">
+            <strong>Resposta correta: C — O(n)</strong><br>
+            O método <code>includes()</code> realiza uma varredura linear pelo array. No pior caso, precisa comparar o item com todos os <code>n</code> elementos.
+          </div>
+        </div>
+
+        <!-- Q2 -->
+        <div class="quiz-question" data-question="2">
+          <div class="question-text">
+            <span class="question-number">2</span>
+            <span>Você tem 10.000 usuários e precisa verificar se um email já está registrado. Qual é a melhor abordagem?</span>
+          </div>
+          <div class="options">
+            <button class="option-btn" data-correct="false">
+              <span class="option-letter">A</span>
+              <span><code>usersArray.find(u =&gt; u.email === email)</code></span>
+            </button>
+            <button class="option-btn" data-correct="true">
+              <span class="option-letter">B</span>
+              <span><code>usersMap.has(email)</code></span>
+            </button>
+            <button class="option-btn" data-correct="false">
+              <span class="option-letter">C</span>
+              <span>Loop manual com <code>for</code></span>
+            </button>
+            <button class="option-btn" data-correct="false">
+              <span class="option-letter">D</span>
+              <span>Ordenar o array e fazer busca binária</span>
+            </button>
+          </div>
+          <div class="explanation">
+            <strong>Resposta correta: B — Map com O(1)</strong><br>
+            <code>Map.has()</code> oferece busca em tempo constante. As opções A e C são <code>O(n)</code>. A opção D é <code>O(n log n)</code> para ordenar + <code>O(log n)</code> para buscar — muito pior para verificações frequentes.
+          </div>
+        </div>
+
+        <!-- Q3 -->
+        <div class="quiz-question" data-question="3">
+          <div class="question-text">
+            <span class="question-number">3</span>
+            <span>Qual é a complexidade deste código?</span>
+            <pre><code><span class="token-keyword">for</span> (<span class="token-keyword">let</span> <span class="token-property">i</span> <span class="token-operator">=</span> <span class="token-number">0</span>; <span class="token-property">i</span> <span class="token-operator">&lt;</span> <span class="token-property">arr</span>.<span class="token-property">length</span>; <span class="token-property">i</span><span class="token-operator">++</span>) {
+  <span class="token-keyword">for</span> (<span class="token-keyword">let</span> <span class="token-property">j</span> <span class="token-operator">=</span> <span class="token-number">0</span>; <span class="token-property">j</span> <span class="token-operator">&lt;</span> <span class="token-property">arr</span>.<span class="token-property">length</span>; <span class="token-property">j</span><span class="token-operator">++</span>) {
+    <span class="token-property">console</span>.<span class="token-function">log</span>(<span class="token-property">arr</span>[<span class="token-property">i</span>], <span class="token-property">arr</span>[<span class="token-property">j</span>]);
+  }
+}</code></pre>
+          </div>
+          <div class="options">
+            <button class="option-btn" data-correct="false">
+              <span class="option-letter">A</span>
+              <span><code>O(n)</code></span>
+            </button>
+            <button class="option-btn" data-correct="true">
+              <span class="option-letter">B</span>
+              <span><code>O(n²)</code></span>
+            </button>
+            <button class="option-btn" data-correct="false">
+              <span class="option-letter">C</span>
+              <span><code>O(2n)</code></span>
+            </button>
+            <button class="option-btn" data-correct="false">
+              <span class="option-letter">D</span>
+              <span><code>O(log n)</code></span>
+            </button>
+          </div>
+          <div class="explanation">
+            <strong>Resposta correta: B — O(n²)</strong><br>
+            Dois loops aninhados, cada um iterando <code>n</code> vezes. O total de operações é <code>n × n = n²</code>. Em Big O, descartamos constantes: <code>O(2n)</code> não existe — vira <code>O(n)</code>.
+          </div>
+        </div>
+
+        <!-- Q4 -->
+        <div class="quiz-question" data-question="4">
+          <div class="question-text">
+            <span class="question-number">4</span>
+            <span>Qual estrutura você deve usar para rastrear IDs de visitantes únicos?</span>
+          </div>
+          <div class="options">
+            <button class="option-btn" data-correct="false">
+              <span class="option-letter">A</span>
+              <span><code>const visitors = []</code> com <code>push()</code> e <code>includes()</code></span>
+            </button>
+            <button class="option-btn" data-correct="true">
+              <span class="option-letter">B</span>
+              <span><code>const visitors = new Set()</code> com <code>add()</code> e <code>has()</code></span>
+            </button>
+            <button class="option-btn" data-correct="false">
+              <span class="option-letter">C</span>
+              <span><code>const visitors = {}</code> com <code>visitors[id] = true</code></span>
+            </button>
+            <button class="option-btn" data-correct="true">
+              <span class="option-letter">D</span>
+              <span>Tanto B quanto C são válidas</span>
+            </button>
+          </div>
+          <div class="explanation">
+            <strong>Resposta correta: B ou D — Set (ou Object como alternativa)</strong><br>
+            <code>Set</code> é semanticamente ideal para unicidade e oferece API clara (<code>.add()</code>, <code>.has()</code>, <code>.size</code>). <code>Object</code> também funciona (chaves são únicas), mas <code>Set</code> é mais expressivo e não tem as pegadinhas de protótipo de <code>Object</code>. A opção A é <code>O(n)</code> para verificações — inaceitável para grandes volumes.
+          </div>
+        </div>
+
+      </div>
+
+      <div class="quiz-score hidden" id="quiz-score">
+        Pontuação: <span id="score-correct">0</span> / <span id="score-total">4</span> corretas
+      </div>
+
+      <div class="quiz-controls">
+        <button class="btn btn-primary" id="btn-restart" style="display: none;">Reiniciar Quiz</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       SECTION 5: Exercício Prático
+       ============================================================ -->
+  <section id="sec5">
+    <h2>5. Exercício Prático — Analytics Dashboard</h2>
+
+    <p>
+      Você está construindo um dashboard de analytics. Recebe um array com <strong>50.000 eventos</strong> de page view,
+      cada um com <code>{ userId, page, timestamp }</code>. Precisa resolver duas questões:
+    </p>
+
+    <ol>
+      <li><strong>Contar usuários únicos</strong> que visitaram hoje.</li>
+      <li><strong>Encontrar usuários</strong> que visitaram <strong>ambas</strong> as páginas <code>/pricing</code> <em>e</em> <code>/signup</code>.</li>
+    </ol>
+
+    <div class="exercise-step">
+      <h4>Parte 1: Contar usuários únicos com <code>Set</code></h4>
+      <p>
+        Um <code>Set</code> armazena apenas valores únicos. Basta iterar os eventos e adicionar cada <code>userId</code>.
+        O tamanho final do <code>Set</code> é a resposta.
+      </p>
+      <pre><code><span class="token-keyword">const</span> <span class="token-property">uniqueUsers</span> <span class="token-operator">=</span> <span class="token-keyword">new</span> <span class="token-function">Set</span>();
+
+<span class="token-keyword">for</span> (<span class="token-keyword">const</span> <span class="token-property">event</span> <span class="token-keyword">of</span> <span class="token-property">events</span>) {
+  <span class="token-property">uniqueUsers</span>.<span class="token-function">add</span>(<span class="token-property">event</span>.<span class="token-property">userId</span>);
+}
+
+<span class="token-property">console</span>.<span class="token-function">log</span>(<span class="token-string">"Usuários únicos:"</span>, <span class="token-property">uniqueUsers</span>.<span class="token-property">size</span>);
+<span class="token-comment">// Complexidade: O(n) — uma passada pelo array</span></code></pre>
+    </div>
+
+    <div class="exercise-step">
+      <h4>Parte 2: Usuários que visitaram /pricing E /signup</h4>
+      <p>
+        Usamos um <code>Map&lt;userId, Set&lt;pages&gt;&gt;</code> para agrupar as páginas visitadas por cada usuário.
+        Depois, filtramos quem tem ambas as páginas no seu <code>Set</code>.
+      </p>
+      <pre><code><span class="token-comment">// Map: mapeia userId → Set de páginas visitadas por aquele usuário</span>
+<span class="token-keyword">const</span> <span class="token-property">userPages</span> <span class="token-operator">=</span> <span class="token-keyword">new</span> <span class="token-function">Map</span>();
+
+<span class="token-keyword">for</span> (<span class="token-keyword">const</span> <span class="token-property">event</span> <span class="token-keyword">of</span> <span class="token-property">events</span>) {
+  <span class="token-keyword">if</span> (<span class="token-operator">!</span><span class="token-property">userPages</span>.<span class="token-function">has</span>(<span class="token-property">event</span>.<span class="token-property">userId</span>)) {     <span class="token-comment">// .has() — esse userId já existe no Map?</span>
+    <span class="token-property">userPages</span>.<span class="token-function">set</span>(<span class="token-property">event</span>.<span class="token-property">userId</span>, <span class="token-keyword">new</span> <span class="token-function">Set</span>()); <span class="token-comment">// não existe: cria Set vazio para ele</span>
+  }
+  <span class="token-property">userPages</span>.<span class="token-function">get</span>(<span class="token-property">event</span>.<span class="token-property">userId</span>).<span class="token-function">add</span>(<span class="token-property">event</span>.<span class="token-property">page</span>); <span class="token-comment">// get() + add() — adiciona página</span>
+}
+
+<span class="token-keyword">const</span> <span class="token-property">bothPages</span> <span class="token-operator">=</span> [];
+<span class="token-comment">// Destructuring: [userId, pages] extrai chave e valor do Map</span>
+<span class="token-keyword">for</span> (<span class="token-keyword">const</span> [<span class="token-property">userId</span>, <span class="token-property">pages</span>] <span class="token-keyword">of</span> <span class="token-property">userPages</span>) {
+  <span class="token-keyword">if</span> (<span class="token-property">pages</span>.<span class="token-function">has</span>(<span class="token-string">"/pricing"</span>) <span class="token-operator">&&</span> <span class="token-property">pages</span>.<span class="token-function">has</span>(<span class="token-string">"/signup"</span>)) {
+    <span class="token-property">bothPages</span>.<span class="token-function">push</span>(<span class="token-property">userId</span>);                <span class="token-comment">// .push() — adiciona ao final do array</span>
+  }
+}
+
+<span class="token-property">console</span>.<span class="token-function">log</span>(<span class="token-string">"Visitaram ambas:"</span>, <span class="token-property">bothPages</span>.<span class="token-property">length</span>);
+<span class="token-comment">// Complexidade total: O(n)</span></code></pre>
+    </div>
+
+    <div class="try-it">
+      <h4>🧪 Tente você mesmo</h4>
+      <p>Copie o código abaixo, cole no console do navegador (F12 → Console) e experimente:</p>
+      <pre><code><span class="token-comment">// Gera dados de exemplo (50.000 eventos)</span>
+<span class="token-keyword">const</span> <span class="token-property">events</span> <span class="token-operator">=</span> <span class="token-property">Array</span>.<span class="token-function">from</span>({ <span class="token-property">length</span>: <span class="token-number">50000</span> }, (<span class="token-property">_</span>, <span class="token-property">i</span>) <span class="token-operator">=></span> ({
+  <span class="token-property">userId</span>: <span class="token-string">`user_${</span><span class="token-property">Math</span>.<span class="token-function">floor</span>(<span class="token-property">Math</span>.<span class="token-function">random</span>() <span class="token-operator">*</span> <span class="token-number">10000</span>)<span class="token-string">}`</span>,
+  <span class="token-property">page</span>: [<span class="token-string">"/pricing"</span>, <span class="token-string">"/signup"</span>, <span class="token-string">"/dashboard"</span>, <span class="token-string">"/blog"</span>, <span class="token-string">"/api"</span>][<span class="token-property">Math</span>.<span class="token-function">floor</span>(<span class="token-property">Math</span>.<span class="token-function">random</span>() <span class="token-operator">*</span> <span class="token-number">5</span>)],
+  <span class="token-property">timestamp</span>: <span class="token-property">Date</span>.<span class="token-function">now</span>() <span class="token-operator">-</span> <span class="token-property">Math</span>.<span class="token-function">floor</span>(<span class="token-property">Math</span>.<span class="token-function">random</span>() <span class="token-operator">*</span> <span class="token-number">86400000</span>)
+}));
+
+<span class="token-comment">// TODO: Contar usuários únicos</span>
+<span class="token-comment">// TODO: Encontrar usuários que visitaram /pricing E /signup</span>
+
+<span class="token-comment">// Dica: Use console.time() para medir performance!</span>
+<span class="token-property">console</span>.<span class="token-function">time</span>(<span class="token-string">"solucao"</span>);
+<span class="token-comment">// ... sua solução aqui ...</span>
+<span class="token-property">console</span>.<span class="token-function">timeEnd</span>(<span class="token-string">"solucao"</span>);</code></pre>
+
+      <details style="margin-top: 1rem;">
+        <summary style="cursor: pointer; font-weight: 600; color: var(--text-link);">
+          🔍 Entendendo o código de geração de dados
+        </summary>
+        <div style="margin-top: 0.75rem; font-size: 0.9rem; color: var(--text-secondary); line-height: 1.7;">
+          <p><strong><code>Array.from({ length: 50000 }, fn)</code></strong> — Cria um array de 50.000 posições. O segundo argumento é uma função chamada para cada posição, que define o valor do elemento.</p>
+          <p><strong><code>(_, i) => ({ ... })</code></strong> — Arrow function com dois parâmetros: <code>_</code> (valor ignorado, seria <code>undefined</code>) e <code>i</code> (índice da posição, 0 a 49999). Retorna um objeto literal (os parênteses em volta de <code>{}</code> são necessários para o JS não confundir com corpo da função).</p>
+          <p><strong><code>Math.random()</code></strong> — Número decimal aleatório entre 0 e 1 (ex: <code>0.734</code>).</p>
+          <p><strong><code>Math.floor(Math.random() * 10000)</code></strong> — Multiplica por 10.000 (ex: <code>7340</code>), arredonda para baixo → inteiro de 0 a 9999.</p>
+          <p><strong><code>`user_${...}`</code></strong> — Template literal: a <code>${}</code> interpola a expressão dentro da string. Resultado ex: <code>"user_7340"</code>.</p>
+          <p><strong><code>["/pricing", "/signup", ...][índice]</code></strong> — Acessa a posição do array de páginas. Como o índice é 0–4, seleciona uma página aleatória.</p>
+          <p><strong><code>Date.now() - Math.floor(Math.random() * 86400000)</code></strong> — Timestamp atual menos um valor aleatório de até 86.400.000 ms (24 horas). Gera timestamps espalhados nas últimas 24h.</p>
+          <p><strong><code>console.time("solucao")</code> / <code>console.timeEnd("solucao")</code></strong> — Mede o tempo entre as duas chamadas. O rótulo <code>"solucao"</code> deve ser igual nos dois.</p>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       SECTION 6: Wrap-up
+       ============================================================ -->
+  <section id="sec6">
+    <h2>6. Resumo e Próximos Passos</h2>
+
+    <div class="key-takeaways">
+      <ul>
+        <li><strong>Big O mede escalabilidade, não velocidade absoluta.</strong> Um algoritmo <code>O(n)</code> pode ser mais lento que <code>O(n²)</code> para <code>n = 5</code>, mas vence sempre que <code>n</code> cresce.</li>
+        <li><strong>Arrays são ótimos para acesso indexado (O(1)),</strong> mas cuidado com <code>unshift()</code>, <code>shift()</code> e buscas lineares.</li>
+        <li><strong>Hash Maps (Map, Set, Object) oferecem O(1) médio</strong> para get/set/has. Use-os quando precisar de buscas frequentes ou unicidade.</li>
+        <li><strong>Loops aninhados = multiplicação de complexidades.</strong> Dois loops <code>O(n)</code> resultam em <code>O(n²)</code> — o inimigo número um da performance em grandes volumes.</li>
+      </ul>
+    </div>
+
+    <div class="next-lesson">
+      <p style="margin-bottom: var(--space-xs);">
+        <strong>Próxima lição:</strong>
+        <a href="0002-stacks-queues.html">Lição 0002 — Stacks &amp; Queues</a>
+      </p>
+      <p style="margin-bottom: 0; font-size: 0.9rem; color: var(--text-muted);">
+        Aprenderemos estruturas lineares com disciplina de acesso: LIFO (Stack) e FIFO (Queue).
+      </p>
+    </div>
+
+    <p style="margin-top: var(--space-lg);">
+      📄 <strong>Referência rápida:</strong> Consulte nossa
+      <a href="reference/big-o-cheatsheet.html">Big O Cheat Sheet</a> para uma tabela compacta de complexidades.
+    </p>
+
+    <div class="callout" style="margin-top: var(--space-lg);">
+      <p><strong>💬 Dúvidas?</strong> Se algo não ficou claro, pergunte! O agente é seu professor e pode esclarecer qualquer dúvida,
+      criar exercícios adicionais ou explicar de outro ângulo.</p>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       FOOTER
+       ============================================================ -->
+  <footer>
+    <p><strong>Lição 0001</strong> — Arrays &amp; Hash Maps — Entendendo Complexidade de Tempo</p>
+    <p>Atualizado em <time datetime="2026-06-10">10 de Junho de 2026</time></p>
+    <p style="margin-top: var(--space-sm);">
+      Parte do Backend Roadmap —
+      Fase 1: DSA
+    </p>
+  </footer>
+
+</div><!-- /.container -->
+
+<!-- ============================================================
+     QUIZ JAVASCRIPT
+     ============================================================ -->
+<script>
+(function() {
+  const questions = document.querySelectorAll('.quiz-question');
+  const scoreEl = document.getElementById('quiz-score');
+  const scoreCorrectEl = document.getElementById('score-correct');
+  const scoreTotalEl = document.getElementById('score-total');
+  const restartBtn = document.getElementById('btn-restart');
+
+  let answered = new Set();
+  let correctCount = 0;
+
+  function updateScore() {
+    const total = questions.length;
+    scoreCorrectEl.textContent = correctCount;
+    scoreTotalEl.textContent = total;
+
+    if (answered.size === total) {
+      scoreEl.classList.remove('hidden');
+      restartBtn.style.display = 'inline-block';
+    }
+  }
+
+  function handleOptionClick(btn, questionEl) {
+    if (btn.disabled) return;
+
+    const qId = questionEl.dataset.question;
+    if (answered.has(qId)) return;
+    answered.add(qId);
+
+    const isCorrect = btn.dataset.correct === 'true';
+    const allButtons = questionEl.querySelectorAll('.option-btn');
+    const explanation = questionEl.querySelector('.explanation');
+
+    // Disable all buttons for this question
+    allButtons.forEach(b => {
+      b.disabled = true;
+      const bCorrect = b.dataset.correct === 'true';
+      if (bCorrect) {
+        b.classList.add('correct');
+      } else if (b === btn && !isCorrect) {
+        b.classList.add('incorrect');
+      }
+    });
+
+    if (isCorrect) {
+      correctCount++;
+    }
+
+    // Show explanation
+    explanation.classList.add('visible');
+
+    updateScore();
+  }
+
+  function resetQuiz() {
+    answered.clear();
+    correctCount = 0;
+    scoreEl.classList.add('hidden');
+    restartBtn.style.display = 'none';
+
+    questions.forEach(q => {
+      const buttons = q.querySelectorAll('.option-btn');
+      const explanation = q.querySelector('.explanation');
+
+      buttons.forEach(b => {
+        b.disabled = false;
+        b.classList.remove('correct', 'incorrect');
+      });
+
+      explanation.classList.remove('visible');
+    });
+  }
+
+  // Attach listeners
+  questions.forEach(q => {
+    const buttons = q.querySelectorAll('.option-btn');
+    buttons.forEach(btn => {
+      btn.addEventListener('click', () => handleOptionClick(btn, q));
+    });
+  });
+
+  restartBtn.addEventListener('click', resetQuiz);
+
+  // Initialize score total
+  scoreTotalEl.textContent = questions.length;
+})();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,1174 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lição 0008 — Algoritmos de Busca</title>
+<style>/* ============================================================
+     CSS Variables & Theme
+     ============================================================ */
+  :root {
+    --bg-body: #fafafa;
+    --bg-card: #ffffff;
+    --bg-code: #1e1e2e;
+    --bg-inline: #f3f4f6;
+    --bg-callout: #fff8e1;
+    --bg-callout-border: #ffcc02;
+    --bg-success: #e8f5e9;
+    --bg-success-border: #4caf50;
+    --bg-error: #ffebee;
+    --bg-error-border: #f44336;
+    --bg-table-header: #f5f5f5;
+    --bg-table-row-alt: #fafafa;
+
+    --text-primary: #1a1a2e;
+    --text-secondary: #4a4a6a;
+    --text-muted: #6b6b8a;
+    --text-code: #e0e0e0;
+    --text-link: #2563eb;
+    --text-link-hover: #1d4ed8;
+
+    --border-color: #e5e7eb;
+    --border-radius: 8px;
+    --border-radius-lg: 12px;
+
+    --font-body: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --font-mono: "SF Mono", "Fira Code", "Cascadia Code", "Consolas", "Monaco", monospace;
+
+    --shadow-sm: 0 1px 2px rgba(0,0,0,0.04);
+    --shadow-md: 0 4px 12px rgba(0,0,0,0.06);
+    --shadow-lg: 0 8px 24px rgba(0,0,0,0.08);
+
+    --space-xs: 0.5rem;
+    --space-sm: 0.75rem;
+    --space-md: 1.25rem;
+    --space-lg: 2rem;
+    --space-xl: 3rem;
+    --space-xxl: 4rem;
+
+    --transition: 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  /* ============================================================
+     Reset & Base
+     ============================================================ */
+  *, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    font-size: 16px;
+  }
+
+  body {
+    font-family: var(--font-body);
+    background: var(--bg-body);
+    color: var(--text-primary);
+    line-height: 1.7;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ============================================================
+     Layout
+     ============================================================ */
+  .container {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: var(--space-lg) var(--space-md);
+  }
+
+  /* ============================================================
+     Typography
+     ============================================================ */
+  h1, h2, h3, h4 {
+    font-weight: 700;
+    line-height: 1.3;
+    color: var(--text-primary);
+    margin-bottom: var(--space-sm);
+  }
+
+  h1 {
+    font-size: 2rem;
+    letter-spacing: -0.02em;
+    margin-bottom: var(--space-xs);
+  }
+
+  h2 {
+    font-size: 1.5rem;
+    margin-top: var(--space-xl);
+    padding-bottom: var(--space-xs);
+    border-bottom: 2px solid var(--border-color);
+  }
+
+  h3 {
+    font-size: 1.2rem;
+    margin-top: var(--space-lg);
+  }
+
+  h4 {
+    font-size: 1rem;
+    margin-top: var(--space-md);
+  }
+
+  p {
+    margin-bottom: var(--space-md);
+    color: var(--text-secondary);
+  }
+
+  a {
+    color: var(--text-link);
+    text-decoration: none;
+    border-bottom: 1px solid transparent;
+    transition: border-color var(--transition), color var(--transition);
+  }
+
+  a:hover {
+    color: var(--text-link-hover);
+    border-bottom-color: var(--text-link-hover);
+  }
+
+  ul, ol {
+    margin-bottom: var(--space-md);
+    padding-left: var(--space-lg);
+    color: var(--text-secondary);
+  }
+
+  li {
+    margin-bottom: var(--space-xs);
+  }
+
+  strong {
+    color: var(--text-primary);
+    font-weight: 600;
+  }
+
+  /* ============================================================
+     Header
+     ============================================================ */
+  .lesson-header {
+    background: var(--bg-card);
+    border-radius: var(--border-radius-lg);
+    padding: var(--space-xl);
+    margin-bottom: var(--space-xl);
+    box-shadow: var(--shadow-md);
+    border: 1px solid var(--border-color);
+  }
+
+  .lesson-meta {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+    margin-bottom: var(--space-sm);
+    flex-wrap: wrap;
+  }
+
+  .badge {
+    display: inline-block;
+    padding: 0.25rem 0.6rem;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    background: #1e1e2e;
+    color: #fff;
+  }
+
+  .badge--secondary {
+    background: #e0e7ff;
+    color: #3730a3;
+  }
+
+  .lesson-title {
+    font-size: 2.25rem;
+    margin-bottom: var(--space-md);
+  }
+
+  .lesson-summary {
+    background: #f8fafc;
+    border-left: 4px solid var(--text-link);
+    padding: var(--space-md);
+    border-radius: 0 var(--border-radius) var(--border-radius) 0;
+    margin-bottom: var(--space-md);
+  }
+
+  .lesson-summary ul {
+    margin-bottom: 0;
+    padding-left: var(--space-md);
+  }
+
+  .lesson-summary li {
+    margin-bottom: var(--space-xs);
+  }
+
+  .lesson-summary li:last-child {
+    margin-bottom: 0;
+  }
+
+  .lesson-context {
+    font-size: 0.9rem;
+    color: var(--text-muted);
+    margin-bottom: 0;
+  }
+
+  .lesson-context a {
+    color: var(--text-muted);
+    border-bottom: 1px solid var(--text-muted);
+  }
+
+  .lesson-context a:hover {
+    color: var(--text-link);
+    border-bottom-color: var(--text-link);
+  }
+
+  /* ============================================================
+     Sections
+     ============================================================ */
+  section {
+    margin-bottom: var(--space-xl);
+  }
+
+  /* ============================================================
+     Tables
+     ============================================================ */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: var(--space-lg);
+    font-size: 0.95rem;
+    background: var(--bg-card);
+    border-radius: var(--border-radius);
+    overflow: hidden;
+    box-shadow: var(--shadow-sm);
+    border: 1px solid var(--border-color);
+  }
+
+  thead {
+    background: var(--bg-table-header);
+  }
+
+  th {
+    text-align: left;
+    padding: var(--space-sm) var(--space-md);
+    font-weight: 600;
+    color: var(--text-primary);
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    border-bottom: 2px solid var(--border-color);
+  }
+
+  td {
+    padding: var(--space-sm) var(--space-md);
+    border-bottom: 1px solid var(--border-color);
+    color: var(--text-secondary);
+    vertical-align: top;
+  }
+
+  tbody tr:nth-child(even) {
+    background: var(--bg-table-row-alt);
+  }
+
+  tbody tr:last-child td {
+    border-bottom: none;
+  }
+
+  code {
+    font-family: var(--font-mono);
+    font-size: 0.9em;
+    background: var(--bg-inline);
+    padding: 0.15em 0.4em;
+    border-radius: 4px;
+    color: var(--text-primary);
+  }
+
+  /* ============================================================
+     Code Blocks
+     ============================================================ */
+  pre {
+    background: var(--bg-code);
+    color: var(--text-code);
+    padding: var(--space-md);
+    border-radius: var(--border-radius);
+    overflow-x: auto;
+    margin-bottom: var(--space-lg);
+    font-family: var(--font-mono);
+    font-size: 0.9rem;
+    line-height: 1.6;
+    box-shadow: var(--shadow-md);
+    position: relative;
+  }
+
+  pre code {
+    background: none;
+    padding: 0;
+    color: inherit;
+    font-size: inherit;
+  }
+
+  /* Syntax highlighting colors */
+  .token-keyword { color: #ff79c6; }
+  .token-function { color: #8be9fd; }
+  .token-string { color: #f1fa8c; }
+  .token-number { color: #bd93f9; }
+  .token-comment { color: #6272a4; font-style: italic; }
+  .token-operator { color: #ff79c6; }
+  .token-punctuation { color: #f8f8f2; }
+  .token-property { color: #50fa7b; }
+
+  /* ============================================================
+     Callouts
+     ============================================================ */
+  .callout {
+    background: var(--bg-callout);
+    border-left: 4px solid var(--bg-callout-border);
+    padding: var(--space-md);
+    border-radius: 0 var(--border-radius) var(--border-radius) 0;
+    margin-bottom: var(--space-lg);
+    font-size: 0.95rem;
+  }
+
+  .callout p:last-child {
+    margin-bottom: 0;
+  }
+
+  .callout strong {
+    color: #b28704;
+  }
+
+  /* ============================================================
+     Glossary / Funções JS
+     ============================================================ */
+  .glossary-box {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: var(--border-radius-lg);
+    padding: var(--space-md) var(--space-lg);
+    margin-bottom: var(--space-xl);
+  }
+  .glossary-box h4 {
+    margin-top: 0;
+    cursor: pointer;
+    user-select: none;
+  }
+  .glossary-box h4::after {
+    content: ' ▾';
+    font-size: 0.85rem;
+    color: var(--text-muted);
+  }
+  .glossary-box.collapsed h4::after {
+    content: ' ▸';
+  }
+  .glossary-content { display: block; }
+  .glossary-box.collapsed .glossary-content { display: none; }
+  .glossary-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; margin-bottom: 0; box-shadow: none; border: none; }
+  .glossary-table th { font-size: 0.78rem; padding: 0.4rem 0.6rem; }
+  .glossary-table td { padding: 0.35rem 0.6rem; vertical-align: top; }
+  .glossary-table code { font-size: 0.82rem; }
+  .func-sig { white-space: nowrap; }
+  .func-desc { min-width: 0; }
+
+  /* ============================================================
+     Growth Curve Visual (ASCII Art)
+     ============================================================ */
+  .growth-chart {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: var(--border-radius);
+    padding: var(--space-md);
+    margin-bottom: var(--space-lg);
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    line-height: 1.5;
+    overflow-x: auto;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .growth-chart pre {
+    background: none;
+    color: var(--text-primary);
+    padding: 0;
+    margin: 0;
+    box-shadow: none;
+    font-size: 0.85rem;
+  }
+
+  .growth-label {
+    display: inline-block;
+    width: 80px;
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+
+  .growth-bar {
+    display: inline-block;
+    height: 14px;
+    border-radius: 2px;
+    margin-right: 8px;
+    vertical-align: middle;
+  }
+
+  .bar-1 { background: #4caf50; width: 20px; }
+  .bar-log { background: #2196f3; width: 60px; }
+  .bar-n { background: #ff9800; width: 120px; }
+  .bar-nlog { background: #ff5722; width: 200px; }
+  .bar-n2 { background: #f44336; width: 380px; }
+
+  /* ============================================================
+     Diagrams
+     ============================================================ */
+  .diagram {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: var(--border-radius);
+    padding: var(--space-md);
+    margin-bottom: var(--space-lg);
+    text-align: center;
+    font-family: var(--font-mono);
+    font-size: 0.9rem;
+    line-height: 1.8;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .diagram-box {
+    display: inline-block;
+    padding: 0.5rem 1rem;
+    border: 2px solid var(--text-link);
+    border-radius: var(--border-radius);
+    margin: 0.25rem;
+    background: #eff6ff;
+    color: var(--text-primary);
+    font-weight: 600;
+  }
+
+  .diagram-arrow {
+    color: var(--text-muted);
+    font-size: 1.2rem;
+    margin: 0 0.5rem;
+  }
+
+  /* ============================================================
+     Quiz
+     ============================================================ */
+  .quiz-container {
+    background: var(--bg-card);
+    border-radius: var(--border-radius-lg);
+    padding: var(--space-xl);
+    box-shadow: var(--shadow-md);
+    border: 1px solid var(--border-color);
+  }
+
+  .quiz-question {
+    margin-bottom: var(--space-xl);
+    padding-bottom: var(--space-lg);
+    border-bottom: 1px solid var(--border-color);
+  }
+
+  .quiz-question:last-child {
+    border-bottom: none;
+    margin-bottom: 0;
+    padding-bottom: 0;
+  }
+
+  .question-number {
+    display: inline-block;
+    background: var(--text-link);
+    color: #fff;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    text-align: center;
+    line-height: 28px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    margin-right: var(--space-xs);
+  }
+
+  .question-text {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: var(--space-md);
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-xs);
+  }
+
+  .question-text pre {
+    margin-top: var(--space-sm);
+    margin-bottom: 0;
+  }
+
+  .options {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+    margin-bottom: var(--space-md);
+  }
+
+  .option-btn {
+    text-align: left;
+    padding: var(--space-sm) var(--space-md);
+    border: 2px solid var(--border-color);
+    border-radius: var(--border-radius);
+    background: var(--bg-card);
+    cursor: pointer;
+    font-family: var(--font-body);
+    font-size: 1rem;
+    color: var(--text-secondary);
+    transition: all var(--transition);
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+  }
+
+  .option-btn:hover:not(:disabled) {
+    border-color: var(--text-link);
+    background: #eff6ff;
+    transform: translateX(4px);
+  }
+
+  .option-btn:disabled {
+    cursor: default;
+    opacity: 0.9;
+  }
+
+  .option-btn.correct {
+    border-color: var(--bg-success-border);
+    background: var(--bg-success);
+    color: #1b5e20;
+  }
+
+  .option-btn.incorrect {
+    border-color: var(--bg-error-border);
+    background: var(--bg-error);
+    color: #b71c1c;
+  }
+
+  .option-letter {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    border: 2px solid var(--border-color);
+    font-weight: 700;
+    font-size: 0.85rem;
+    flex-shrink: 0;
+    color: var(--text-muted);
+  }
+
+  .option-btn.correct .option-letter {
+    border-color: var(--bg-success-border);
+    color: var(--bg-success-border);
+  }
+
+  .option-btn.incorrect .option-letter {
+    border-color: var(--bg-error-border);
+    color: var(--bg-error-border);
+  }
+
+  .explanation {
+    display: none;
+    background: #f0f9ff;
+    border-left: 4px solid var(--text-link);
+    padding: var(--space-md);
+    border-radius: 0 var(--border-radius) var(--border-radius) 0;
+    font-size: 0.95rem;
+    color: var(--text-secondary);
+    margin-top: var(--space-sm);
+    animation: fadeIn 0.3s ease;
+  }
+
+  .explanation.visible {
+    display: block;
+  }
+
+  .explanation strong {
+    color: var(--text-primary);
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .quiz-score {
+    text-align: center;
+    font-size: 1.2rem;
+    font-weight: 700;
+    padding: var(--space-md);
+    background: var(--bg-table-header);
+    border-radius: var(--border-radius);
+    margin-bottom: var(--space-md);
+  }
+
+  .quiz-score.hidden {
+    display: none;
+  }
+
+  .quiz-controls {
+    text-align: center;
+  }
+
+  .btn {
+    display: inline-block;
+    padding: var(--space-sm) var(--space-lg);
+    border-radius: var(--border-radius);
+    font-family: var(--font-body);
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    border: 2px solid transparent;
+    transition: all var(--transition);
+  }
+
+  .btn-primary {
+    background: var(--text-link);
+    color: #fff;
+    border-color: var(--text-link);
+  }
+
+  .btn-primary:hover {
+    background: var(--text-link-hover);
+    border-color: var(--text-link-hover);
+    transform: translateY(-1px);
+    box-shadow: var(--shadow-md);
+  }
+
+  .btn-primary:active {
+    transform: translateY(0);
+  }
+
+  /* ============================================================
+     Exercise
+     ============================================================ */
+  .exercise-step {
+    background: var(--bg-card);
+    border-radius: var(--border-radius);
+    padding: var(--space-md);
+    margin-bottom: var(--space-md);
+    border: 1px solid var(--border-color);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .exercise-step h4 {
+    margin-top: 0;
+    margin-bottom: var(--space-sm);
+    color: var(--text-link);
+  }
+
+  .try-it {
+    background: #f0fdf4;
+    border: 2px dashed #22c55e;
+    border-radius: var(--border-radius);
+    padding: var(--space-md);
+    margin-top: var(--space-lg);
+  }
+
+  .try-it h4 {
+    margin-top: 0;
+    color: #15803d;
+  }
+
+  .try-it p {
+    margin-bottom: var(--space-sm);
+  }
+
+  /* ============================================================
+     Wrap-up & Footer
+     ============================================================ */
+  .key-takeaways {
+    background: var(--bg-card);
+    border-radius: var(--border-radius-lg);
+    padding: var(--space-lg);
+    box-shadow: var(--shadow-sm);
+    border: 1px solid var(--border-color);
+  }
+
+  .key-takeaways ul {
+    margin-bottom: 0;
+  }
+
+  .next-lesson {
+    background: #eff6ff;
+    border-radius: var(--border-radius);
+    padding: var(--space-md);
+    margin-top: var(--space-lg);
+    text-align: center;
+  }
+
+  .next-lesson a {
+    font-weight: 600;
+  }
+
+  footer {
+    margin-top: var(--space-xxl);
+    padding-top: var(--space-lg);
+    border-top: 2px solid var(--border-color);
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 0.9rem;
+  }
+
+  footer a {
+    color: var(--text-muted);
+  }
+
+  /* ============================================================
+     Print Styles
+     ============================================================ */
+  @media print {
+    body {
+      background: #fff;
+      font-size: 12pt;
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 100%;
+      padding: 0;
+    }
+
+    .lesson-header,
+    .quiz-container,
+    .key-takeaways,
+    .exercise-step,
+    .diagram,
+    .growth-chart,
+    .callout {
+      box-shadow: none;
+      border: 1px solid #ccc;
+    }
+
+    pre {
+      background: #f5f5f5;
+      color: #000;
+      box-shadow: none;
+      border: 1px solid #ddd;
+      white-space: pre-wrap;
+      word-wrap: break-word;
+    }
+
+    .option-btn {
+      border: 1px solid #ccc;
+      background: #fff;
+    }
+
+    .explanation {
+      display: block !important;
+      border: 1px solid #ccc;
+      background: #f9f9f9;
+    }
+
+    .btn,
+    .quiz-controls {
+      display: none;
+    }
+
+    h2 {
+      page-break-after: avoid;
+    }
+
+    .quiz-question {
+      page-break-inside: avoid;
+    }
+
+    a {
+      color: #000;
+      text-decoration: underline;
+    }
+
+    a[href]::after {
+      content: " (" attr(href) ")";
+      font-size: 0.8em;
+      color: #666;
+    }
+  }
+
+  /* ============================================================
+     Responsive
+     ============================================================ */
+  @media (max-width: 640px) {
+    .lesson-title {
+      font-size: 1.6rem;
+    }
+
+    h2 {
+      font-size: 1.25rem;
+    }
+
+    .container {
+      padding: var(--space-md);
+    }
+
+    .lesson-header {
+      padding: var(--space-lg);
+    }
+
+    .bar-n2 {
+      width: 200px;
+    }
+
+    .bar-nlog {
+      width: 120px;
+    }
+
+    .bar-n {
+      width: 80px;
+    }
+  }</style>
+</head>
+<body>
+<div class="container">
+  <header class="lesson-header">
+    <div class="lesson-meta">
+      <span class="badge ">Lição 0008</span>
+      <span class="badge badge--secondary">~1 hora</span>
+      <span class="badge badge--secondary">Fase 1: DSA</span>
+    </div>
+    <h1 class="lesson-title">Algoritmos de Busca — Binary Search e Busca em Árvores</h1>
+    <div class="lesson-summary"><ul><li><strong>Linear Search:</strong> O(n) — percorre cada elemento. Único que funciona em dados não-ordenados.</li><li><strong>Binary Search:</strong> O(log n) — divide o espaço de busca pela metade. Requer dados ordenados.</li><li><strong>Tree Search:</strong> BST busca O(log n). Trie busca por prefixo O(k).</li><li><strong>Variações:</strong> Lower bound, upper bound, search in rotated array, binary search on answer.</li></ul></div>
+    <p class="lesson-context">
+      Esta lição faz parte da Fase 1: DSA do nosso
+      Backend Roadmap.
+      Pré-requisito: Lição 0007 (Sorting — binary search requer dados ordenados).
+    </p>
+  </header>
+
+  
+  <div class="glossary-box" id="glossary">
+    <h4 onclick="document.getElementById('glossary').classList.toggle('collapsed')">📖 Glossário: funções e conceitos desta aula</h4>
+    <div class="glossary-content">
+      <p style="margin-bottom:0.5rem;font-size:0.9rem;color:var(--text-muted);">Clique no título para expandir/recolher.</p>
+      <table class="glossary-table"><thead><tr><th>Termo</th><th>O que faz / significa</th></tr></thead><tbody><tr><td class="func-sig"><code>Linear Search</code></td><td class="func-desc">Percorre cada elemento sequencialmente. O(n). Funciona em qualquer coleção.</td></tr>
+<tr><td class="func-sig"><code>Binary Search</code></td><td class="func-desc">Divide o intervalo pela metade a cada passo. O(log n). Requer dados ordenados.</td></tr>
+<tr><td class="func-sig"><code>Lower Bound</code></td><td class="func-desc">Primeiro índice onde o elemento é >= target (ou o próximo maior).</td></tr>
+<tr><td class="func-sig"><code>Upper Bound</code></td><td class="func-desc">Primeiro índice onde o elemento é > target.</td></tr>
+<tr><td class="func-sig"><code>Inorder Traversal</code></td><td class="func-desc">Percorre BST em ordem: left→root→right. Visita em ordem crescente.</td></tr>
+<tr><td class="func-sig"><code>Rotated Array</code></td><td class="func-desc">Array ordenado rotacionado em um pivô. Ex: [4,5,6,7,0,1,2].</td></tr></tbody></table>
+    </div>
+  </div>
+
+  <section id="sec1"><h2>1. Binary Search — O(log n)</h2><p>Binary search é o algoritmo de busca mais eficiente para dados ordenados. A cada passo, compara o alvo com o elemento do meio e descarta metade do espaço de busca.</p>
+<pre><code>// Binary Search iterativo — O(log n), O(1) espaço
+function binarySearch(arr, target) {
+  let lo = 0, hi = arr.length - 1;
+
+  while (lo <= hi) {
+    const mid = Math.floor((lo + hi) / 2);
+    if (arr[mid] === target) return mid;      // encontrou!
+    if (arr[mid] < target) lo = mid + 1;      // busca na direita
+    else hi = mid - 1;                        // busca na esquerda
+  }
+  return -1; // não encontrado
+}
+
+// Binary Search recursivo
+function binarySearchRec(arr, target, lo = 0, hi = arr.length - 1) {
+  if (lo > hi) return -1;
+  const mid = Math.floor((lo + hi) / 2);
+  if (arr[mid] === target) return mid;
+  if (arr[mid] < target) return binarySearchRec(arr, target, mid + 1, hi);
+  return binarySearchRec(arr, target, lo, mid - 1);
+}</code></pre></section>
+<section id="sec2"><h2>2. Variações de Binary Search</h2><p>Nem sempre você quer encontrar um valor exato. Muitas vezes precisa do "primeiro maior que X" ou buscar em um array rotacionado.</p>
+<pre><code>// Lower Bound: primeiro índice onde arr[i] >= target
+function lowerBound(arr, target) {
+  let lo = 0, hi = arr.length;
+  while (lo < hi) {
+    const mid = Math.floor((lo + hi) / 2);
+    if (arr[mid] < target) lo = mid + 1;
+    else hi = mid;
+  }
+  return lo; // índice da primeira posição >= target
+}
+
+// Binary Search em array rotacionado
+// Ex: [4,5,6,7,0,1,2], target=0 → índice 4
+function searchRotated(arr, target) {
+  let lo = 0, hi = arr.length - 1;
+
+  while (lo <= hi) {
+    const mid = Math.floor((lo + hi) / 2);
+    if (arr[mid] === target) return mid;
+
+    // Metade esquerda está ordenada?
+    if (arr[lo] <= arr[mid]) {
+      if (arr[lo] <= target && target < arr[mid]) hi = mid - 1;
+      else lo = mid + 1;
+    }
+    // Metade direita está ordenada?
+    else {
+      if (arr[mid] < target && target <= arr[hi]) lo = mid + 1;
+      else hi = mid - 1;
+    }
+  }
+  return -1;
+}</code></pre>
+<div class="callout"><p><strong>💡</strong> <strong>Binary Search on Answer:</strong> quando você não busca em um array, mas no "espaço de respostas possíveis". Ex: "qual o menor tempo para completar X tarefas com K workers?" — testa valores médios como candidatos.</p></div></section>
+<section id="sec3"><h2>3. Busca em Estruturas de Dados</h2><table><thead><tr><th>Estrutura</th><th>Operação</th><th>Complexidade</th><th>Quando usar</th></tr></thead>
+<tbody>
+<tr><td>Array ordenado</td><td>Binary Search</td><td>O(log n)</td><td>Dados estáticos, muitas buscas, poucas inserções</td></tr>
+<tr><td>BST balanceada</td><td>search()</td><td>O(log n)</td><td>Muitas inserções e buscas intercaladas</td></tr>
+<tr><td>Hash Map</td><td>.get() / .has()</td><td>O(1)</td><td>Busca por chave exata (não range queries)</td></tr>
+<tr><td>Trie</td><td>search(prefix)</td><td>O(k)</td><td>Busca por prefixo, autocomplete</td></tr>
+<tr><td>Array não-ordenado</td><td>Linear search</td><td>O(n)</td><td>Única opção sem ordenação</td></tr>
+</tbody></table>
+<pre><code>// Busca em BST (recursiva)
+function searchBST(node, target) {
+  if (!node || node.value === target) return node;
+  return target < node.value
+    ? searchBST(node.left, target)
+    : searchBST(node.right, target);
+}
+
+// Busca em Trie
+function searchTrie(trie, word) {
+  let node = trie.root;
+  for (const char of word) {
+    if (!node.children.has(char)) return false;
+    node = node.children.get(char);
+  }
+  return node.isEnd;
+}</code></pre></section>
+
+  <section id="quiz">
+    <h2>Quiz — Teste seus conhecimentos</h2>
+    <div class="quiz-container">
+      <div id="quiz-content">
+    <div class="quiz-question" data-question="1">
+      <div class="question-text">
+        <span class="question-number">1</span>
+        <span>Qual pré-condição o binary search exige?</span>
+      </div>
+      
+      <div class="options">
+    <button class="option-btn" data-correct="false">
+      <span class="option-letter">A</span>
+      <span>O array deve ser de números inteiros</span>
+    </button>
+
+    <button class="option-btn" data-correct="true">
+      <span class="option-letter">B</span>
+      <span>O array deve estar ordenado</span>
+    </button>
+
+    <button class="option-btn" data-correct="false">
+      <span class="option-letter">C</span>
+      <span>O array deve ter tamanho potência de 2</span>
+    </button>
+
+    <button class="option-btn" data-correct="false">
+      <span class="option-letter">D</span>
+      <span>O array deve ser armazenado em memória contígua</span>
+    </button></div>
+      <div class="explanation"><strong>Resposta: B.</strong> Binary search depende da ordenação para saber qual metade descartar. Sem ordenação, é impossível decidir se o target está à esquerda ou direita.</div>
+    </div>
+
+    <div class="quiz-question" data-question="2">
+      <div class="question-text">
+        <span class="question-number">2</span>
+        <span>Quantas comparações binary search faz no pior caso para n=1.000.000?</span>
+      </div>
+      
+      <div class="options">
+    <button class="option-btn" data-correct="false">
+      <span class="option-letter">A</span>
+      <span>~10</span>
+    </button>
+
+    <button class="option-btn" data-correct="true">
+      <span class="option-letter">B</span>
+      <span>~20</span>
+    </button>
+
+    <button class="option-btn" data-correct="false">
+      <span class="option-letter">C</span>
+      <span>~100</span>
+    </button>
+
+    <button class="option-btn" data-correct="false">
+      <span class="option-letter">D</span>
+      <span>~1.000</span>
+    </button></div>
+      <div class="explanation"><strong>Resposta: B — ~20.</strong> log₂(1.000.000) ≈ 20. Cada passo divide o espaço por 2. Compare com linear search que faria até 1.000.000 comparações no pior caso.</div>
+    </div>
+
+    <div class="quiz-question" data-question="3">
+      <div class="question-text">
+        <span class="question-number">3</span>
+        <span>Para buscas por intervalo (range queries), qual é a melhor estrutura?</span>
+      </div>
+      
+      <div class="options">
+    <button class="option-btn" data-correct="false">
+      <span class="option-letter">A</span>
+      <span>Hash Map</span>
+    </button>
+
+    <button class="option-btn" data-correct="true">
+      <span class="option-letter">B</span>
+      <span>BST balanceada</span>
+    </button>
+
+    <button class="option-btn" data-correct="false">
+      <span class="option-letter">C</span>
+      <span>Queue</span>
+    </button>
+
+    <button class="option-btn" data-correct="false">
+      <span class="option-letter">D</span>
+      <span>Trie</span>
+    </button></div>
+      <div class="explanation"><strong>Resposta: B — BST balanceada.</strong> BSTs podem responder "todos os valores entre X e Y" em O(log n + k) onde k é o número de resultados. Hash Maps só respondem buscas exatas.</div>
+    </div></div>
+      <div class="quiz-score hidden" id="quiz-score">Pontuação: <span id="score-correct">0</span> / <span id="score-total">3</span> corretas</div>
+      <div class="quiz-controls"><button class="btn btn-primary" id="btn-restart" style="display:none;">Reiniciar Quiz</button></div>
+    </div>
+  </section>
+
+  <section id="exercise">
+    <h2>Exercício Prático — Busca em Logs de API</h2>
+    <p>Dado um array de timestamps ordenados de requisições, encontre todas as requisições em um intervalo de tempo.</p>
+    <ol><li>Range Query com Binary Search</li></ol>
+    
+    <div class="exercise-step">
+      <h4>Range Query com Binary Search</h4>
+      <p>Use lower bound e upper bound para encontrar o intervalo de índices correspondente ao período.</p>
+      <pre><code>const logs = [
+  { ts: 1000, path: '/api/users' },
+  { ts: 1500, path: '/api/products' },
+  { ts: 2000, path: '/api/orders' },
+  { ts: 2500, path: '/api/users' },
+  { ts: 3000, path: '/api/checkout' },
+  { ts: 3500, path: '/api/users' },
+];
+
+function queryRange(logs, startTs, endTs) {
+  // Encontra primeiro índice >= startTs
+  const start = lowerBound(logs.map(l => l.ts), startTs);
+  // Encontra primeiro índice > endTs
+  const end = lowerBound(logs.map(l => l.ts), endTs + 1);
+
+  return logs.slice(start, end);
+}
+
+console.log(queryRange(logs, 1200, 2800));
+// [{ts:1500,/api/products}, {ts:2000,/api/orders}, {ts:2500,/api/users}]</code></pre>
+    </div>
+    
+  </section>
+
+  <section id="wrapup">
+    <h2>Resumo e Próximos Passos</h2>
+    <div class="key-takeaways"><ul><li><strong>Binary search = O(log n) em dados ordenados.</strong> Use quando tem muitas buscas e dados estáticos.</li><li><strong>Lower/Upper bound</strong> são variações essenciais para range queries.</li><li><strong>Para buscas exatas por chave, Hash Map (O(1)) bate todos.</strong> Para range queries, BST ou array ordenado.</li><li><strong>Se os dados mudam muito, BST balanceada > array ordenado.</strong> Inserção ordenada em array é O(n).</li></ul></div>
+    <div class="next-lesson">
+      <p style="margin-bottom:var(--space-xs);"><strong>Próxima lição:</strong> <a href="0009-oop-review.html">Lição 0009 — OOP — Revisão Profunda + SOLID</a></p>
+      <p style="margin-bottom:0;font-size:0.9rem;color:var(--text-muted);">Revisaremos classes, herança, polimorfismo e introduziremos os princípios SOLID em JavaScript.</p>
+    </div>
+    <div class="callout" style="margin-top:var(--space-lg);">
+      <p><strong>💬 Dúvidas?</strong> Se algo não ficou claro, pergunte! O agente é seu professor e pode esclarecer qualquer dúvida, criar exercícios adicionais ou explicar de outro ângulo.</p>
+    </div>
+  </section>
+
+  <footer>
+    <p><strong>Lição 0008</strong> — Algoritmos de Busca</p>
+    <p>Atualizado em <time datetime="2026-06-11">11 de Junho de 2026</time></p>
+    <p style="margin-top:var(--space-sm);">Parte do Backend Roadmap — Fase 1: DSA</p>
+  </footer>
+</div>
+
+<script>
+(function() {
+  const questions = document.querySelectorAll('.quiz-question');
+  const scoreEl = document.getElementById('quiz-score');
+  const scoreCorrectEl = document.getElementById('score-correct');
+  const scoreTotalEl = document.getElementById('score-total');
+  const restartBtn = document.getElementById('btn-restart');
+
+  let answered = new Set();
+  let correctCount = 0;
+
+  function updateScore() {
+    const total = questions.length;
+    scoreCorrectEl.textContent = correctCount;
+    scoreTotalEl.textContent = total;
+
+    if (answered.size === total) {
+      scoreEl.classList.remove('hidden');
+      restartBtn.style.display = 'inline-block';
+    }
+  }
+
+  function handleOptionClick(btn, questionEl) {
+    if (btn.disabled) return;
+
+    const qId = questionEl.dataset.question;
+    if (answered.has(qId)) return;
+    answered.add(qId);
+
+    const isCorrect = btn.dataset.correct === 'true';
+    const allButtons = questionEl.querySelectorAll('.option-btn');
+    const explanation = questionEl.querySelector('.explanation');
+
+    // Disable all buttons for this question
+    allButtons.forEach(b => {
+      b.disabled = true;
+      const bCorrect = b.dataset.correct === 'true';
+      if (bCorrect) {
+        b.classList.add('correct');
+      } else if (b === btn && !isCorrect) {
+        b.classList.add('incorrect');
+      }
+    });
+
+    if (isCorrect) {
+      correctCount++;
+    }
+
+    // Show explanation
+    explanation.classList.add('visible');
+
+    updateScore();
+  }
+
+  function resetQuiz() {
+    answered.clear();
+    correctCount = 0;
+    scoreEl.classList.add('hidden');
+    restartBtn.style.display = 'none';
+
+    questions.forEach(q => {
+      const buttons = q.querySelectorAll('.option-btn');
+      const explanation = q.querySelector('.explanation');
+
+      buttons.forEach(b => {
+        b.disabled = false;
+        b.classList.remove('correct', 'incorrect');
+      });
+
+      explanation.classList.remove('visible');
+    });
+  }
+
+  // Attach listeners
+  questions.forEach(q => {
+    const buttons = q.querySelectorAll('.option-btn');
+    buttons.forEach(btn => {
+      btn.addEventListener('click', () => handleOptionClick(btn, q));
+    });
+  });
+
+  restartBtn.addEventListener('click', resetQuiz);
+
+  // Initialize score total
+  scoreTotalEl.textContent = questions.length;
+})();
+</script>
+</body>
+</html>

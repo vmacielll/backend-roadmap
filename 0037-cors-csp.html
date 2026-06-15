@@ -1,0 +1,1134 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lição 0037 — CORS, CSP & Input Sanitization</title>
+<style>/* ============================================================
+     CSS Variables & Theme
+     ============================================================ */
+  :root {
+    --bg-body: #fafafa;
+    --bg-card: #ffffff;
+    --bg-code: #1e1e2e;
+    --bg-inline: #f3f4f6;
+    --bg-callout: #fff8e1;
+    --bg-callout-border: #ffcc02;
+    --bg-success: #e8f5e9;
+    --bg-success-border: #4caf50;
+    --bg-error: #ffebee;
+    --bg-error-border: #f44336;
+    --bg-table-header: #f5f5f5;
+    --bg-table-row-alt: #fafafa;
+
+    --text-primary: #1a1a2e;
+    --text-secondary: #4a4a6a;
+    --text-muted: #6b6b8a;
+    --text-code: #e0e0e0;
+    --text-link: #2563eb;
+    --text-link-hover: #1d4ed8;
+
+    --border-color: #e5e7eb;
+    --border-radius: 8px;
+    --border-radius-lg: 12px;
+
+    --font-body: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --font-mono: "SF Mono", "Fira Code", "Cascadia Code", "Consolas", "Monaco", monospace;
+
+    --shadow-sm: 0 1px 2px rgba(0,0,0,0.04);
+    --shadow-md: 0 4px 12px rgba(0,0,0,0.06);
+    --shadow-lg: 0 8px 24px rgba(0,0,0,0.08);
+
+    --space-xs: 0.5rem;
+    --space-sm: 0.75rem;
+    --space-md: 1.25rem;
+    --space-lg: 2rem;
+    --space-xl: 3rem;
+    --space-xxl: 4rem;
+
+    --transition: 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  /* ============================================================
+     Reset & Base
+     ============================================================ */
+  *, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    font-size: 16px;
+  }
+
+  body {
+    font-family: var(--font-body);
+    background: var(--bg-body);
+    color: var(--text-primary);
+    line-height: 1.7;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ============================================================
+     Layout
+     ============================================================ */
+  .container {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: var(--space-lg) var(--space-md);
+  }
+
+  /* ============================================================
+     Typography
+     ============================================================ */
+  h1, h2, h3, h4 {
+    font-weight: 700;
+    line-height: 1.3;
+    color: var(--text-primary);
+    margin-bottom: var(--space-sm);
+  }
+
+  h1 {
+    font-size: 2rem;
+    letter-spacing: -0.02em;
+    margin-bottom: var(--space-xs);
+  }
+
+  h2 {
+    font-size: 1.5rem;
+    margin-top: var(--space-xl);
+    padding-bottom: var(--space-xs);
+    border-bottom: 2px solid var(--border-color);
+  }
+
+  h3 {
+    font-size: 1.2rem;
+    margin-top: var(--space-lg);
+  }
+
+  h4 {
+    font-size: 1rem;
+    margin-top: var(--space-md);
+  }
+
+  p {
+    margin-bottom: var(--space-md);
+    color: var(--text-secondary);
+  }
+
+  a {
+    color: var(--text-link);
+    text-decoration: none;
+    border-bottom: 1px solid transparent;
+    transition: border-color var(--transition), color var(--transition);
+  }
+
+  a:hover {
+    color: var(--text-link-hover);
+    border-bottom-color: var(--text-link-hover);
+  }
+
+  ul, ol {
+    margin-bottom: var(--space-md);
+    padding-left: var(--space-lg);
+    color: var(--text-secondary);
+  }
+
+  li {
+    margin-bottom: var(--space-xs);
+  }
+
+  strong {
+    color: var(--text-primary);
+    font-weight: 600;
+  }
+
+  /* ============================================================
+     Header
+     ============================================================ */
+  .lesson-header {
+    background: var(--bg-card);
+    border-radius: var(--border-radius-lg);
+    padding: var(--space-xl);
+    margin-bottom: var(--space-xl);
+    box-shadow: var(--shadow-md);
+    border: 1px solid var(--border-color);
+  }
+
+  .lesson-meta {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+    margin-bottom: var(--space-sm);
+    flex-wrap: wrap;
+  }
+
+  .badge {
+    display: inline-block;
+    padding: 0.25rem 0.6rem;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    background: #1e1e2e;
+    color: #fff;
+  }
+
+  .badge--secondary {
+    background: #e0e7ff;
+    color: #3730a3;
+  }
+
+  .lesson-title {
+    font-size: 2.25rem;
+    margin-bottom: var(--space-md);
+  }
+
+  .lesson-summary {
+    background: #f8fafc;
+    border-left: 4px solid var(--text-link);
+    padding: var(--space-md);
+    border-radius: 0 var(--border-radius) var(--border-radius) 0;
+    margin-bottom: var(--space-md);
+  }
+
+  .lesson-summary ul {
+    margin-bottom: 0;
+    padding-left: var(--space-md);
+  }
+
+  .lesson-summary li {
+    margin-bottom: var(--space-xs);
+  }
+
+  .lesson-summary li:last-child {
+    margin-bottom: 0;
+  }
+
+  .lesson-context {
+    font-size: 0.9rem;
+    color: var(--text-muted);
+    margin-bottom: 0;
+  }
+
+  .lesson-context a {
+    color: var(--text-muted);
+    border-bottom: 1px solid var(--text-muted);
+  }
+
+  .lesson-context a:hover {
+    color: var(--text-link);
+    border-bottom-color: var(--text-link);
+  }
+
+  /* ============================================================
+     Sections
+     ============================================================ */
+  section {
+    margin-bottom: var(--space-xl);
+  }
+
+  /* ============================================================
+     Tables
+     ============================================================ */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: var(--space-lg);
+    font-size: 0.95rem;
+    background: var(--bg-card);
+    border-radius: var(--border-radius);
+    overflow: hidden;
+    box-shadow: var(--shadow-sm);
+    border: 1px solid var(--border-color);
+  }
+
+  thead {
+    background: var(--bg-table-header);
+  }
+
+  th {
+    text-align: left;
+    padding: var(--space-sm) var(--space-md);
+    font-weight: 600;
+    color: var(--text-primary);
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    border-bottom: 2px solid var(--border-color);
+  }
+
+  td {
+    padding: var(--space-sm) var(--space-md);
+    border-bottom: 1px solid var(--border-color);
+    color: var(--text-secondary);
+    vertical-align: top;
+  }
+
+  tbody tr:nth-child(even) {
+    background: var(--bg-table-row-alt);
+  }
+
+  tbody tr:last-child td {
+    border-bottom: none;
+  }
+
+  code {
+    font-family: var(--font-mono);
+    font-size: 0.9em;
+    background: var(--bg-inline);
+    padding: 0.15em 0.4em;
+    border-radius: 4px;
+    color: var(--text-primary);
+  }
+
+  /* ============================================================
+     Code Blocks
+     ============================================================ */
+  pre {
+    background: var(--bg-code);
+    color: var(--text-code);
+    padding: var(--space-md);
+    border-radius: var(--border-radius);
+    overflow-x: auto;
+    margin-bottom: var(--space-lg);
+    font-family: var(--font-mono);
+    font-size: 0.9rem;
+    line-height: 1.6;
+    box-shadow: var(--shadow-md);
+    position: relative;
+  }
+
+  pre code {
+    background: none;
+    padding: 0;
+    color: inherit;
+    font-size: inherit;
+  }
+
+  /* Syntax highlighting colors */
+  .token-keyword { color: #ff79c6; }
+  .token-function { color: #8be9fd; }
+  .token-string { color: #f1fa8c; }
+  .token-number { color: #bd93f9; }
+  .token-comment { color: #6272a4; font-style: italic; }
+  .token-operator { color: #ff79c6; }
+  .token-punctuation { color: #f8f8f2; }
+  .token-property { color: #50fa7b; }
+
+  /* ============================================================
+     Callouts
+     ============================================================ */
+  .callout {
+    background: var(--bg-callout);
+    border-left: 4px solid var(--bg-callout-border);
+    padding: var(--space-md);
+    border-radius: 0 var(--border-radius) var(--border-radius) 0;
+    margin-bottom: var(--space-lg);
+    font-size: 0.95rem;
+  }
+
+  .callout p:last-child {
+    margin-bottom: 0;
+  }
+
+  .callout strong {
+    color: #b28704;
+  }
+
+  /* ============================================================
+     Glossary / Funções JS
+     ============================================================ */
+  .glossary-box {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: var(--border-radius-lg);
+    padding: var(--space-md) var(--space-lg);
+    margin-bottom: var(--space-xl);
+  }
+  .glossary-box h4 {
+    margin-top: 0;
+    cursor: pointer;
+    user-select: none;
+  }
+  .glossary-box h4::after {
+    content: ' ▾';
+    font-size: 0.85rem;
+    color: var(--text-muted);
+  }
+  .glossary-box.collapsed h4::after {
+    content: ' ▸';
+  }
+  .glossary-content { display: block; }
+  .glossary-box.collapsed .glossary-content { display: none; }
+  .glossary-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; margin-bottom: 0; box-shadow: none; border: none; }
+  .glossary-table th { font-size: 0.78rem; padding: 0.4rem 0.6rem; }
+  .glossary-table td { padding: 0.35rem 0.6rem; vertical-align: top; }
+  .glossary-table code { font-size: 0.82rem; }
+  .func-sig { white-space: nowrap; }
+  .func-desc { min-width: 0; }
+
+  /* ============================================================
+     Growth Curve Visual (ASCII Art)
+     ============================================================ */
+  .growth-chart {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: var(--border-radius);
+    padding: var(--space-md);
+    margin-bottom: var(--space-lg);
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    line-height: 1.5;
+    overflow-x: auto;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .growth-chart pre {
+    background: none;
+    color: var(--text-primary);
+    padding: 0;
+    margin: 0;
+    box-shadow: none;
+    font-size: 0.85rem;
+  }
+
+  .growth-label {
+    display: inline-block;
+    width: 80px;
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+
+  .growth-bar {
+    display: inline-block;
+    height: 14px;
+    border-radius: 2px;
+    margin-right: 8px;
+    vertical-align: middle;
+  }
+
+  .bar-1 { background: #4caf50; width: 20px; }
+  .bar-log { background: #2196f3; width: 60px; }
+  .bar-n { background: #ff9800; width: 120px; }
+  .bar-nlog { background: #ff5722; width: 200px; }
+  .bar-n2 { background: #f44336; width: 380px; }
+
+  /* ============================================================
+     Diagrams
+     ============================================================ */
+  .diagram {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: var(--border-radius);
+    padding: var(--space-md);
+    margin-bottom: var(--space-lg);
+    text-align: center;
+    font-family: var(--font-mono);
+    font-size: 0.9rem;
+    line-height: 1.8;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .diagram-box {
+    display: inline-block;
+    padding: 0.5rem 1rem;
+    border: 2px solid var(--text-link);
+    border-radius: var(--border-radius);
+    margin: 0.25rem;
+    background: #eff6ff;
+    color: var(--text-primary);
+    font-weight: 600;
+  }
+
+  .diagram-arrow {
+    color: var(--text-muted);
+    font-size: 1.2rem;
+    margin: 0 0.5rem;
+  }
+
+  /* ============================================================
+     Quiz
+     ============================================================ */
+  .quiz-container {
+    background: var(--bg-card);
+    border-radius: var(--border-radius-lg);
+    padding: var(--space-xl);
+    box-shadow: var(--shadow-md);
+    border: 1px solid var(--border-color);
+  }
+
+  .quiz-question {
+    margin-bottom: var(--space-xl);
+    padding-bottom: var(--space-lg);
+    border-bottom: 1px solid var(--border-color);
+  }
+
+  .quiz-question:last-child {
+    border-bottom: none;
+    margin-bottom: 0;
+    padding-bottom: 0;
+  }
+
+  .question-number {
+    display: inline-block;
+    background: var(--text-link);
+    color: #fff;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    text-align: center;
+    line-height: 28px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    margin-right: var(--space-xs);
+  }
+
+  .question-text {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: var(--space-md);
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-xs);
+  }
+
+  .question-text pre {
+    margin-top: var(--space-sm);
+    margin-bottom: 0;
+  }
+
+  .options {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+    margin-bottom: var(--space-md);
+  }
+
+  .option-btn {
+    text-align: left;
+    padding: var(--space-sm) var(--space-md);
+    border: 2px solid var(--border-color);
+    border-radius: var(--border-radius);
+    background: var(--bg-card);
+    cursor: pointer;
+    font-family: var(--font-body);
+    font-size: 1rem;
+    color: var(--text-secondary);
+    transition: all var(--transition);
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+  }
+
+  .option-btn:hover:not(:disabled) {
+    border-color: var(--text-link);
+    background: #eff6ff;
+    transform: translateX(4px);
+  }
+
+  .option-btn:disabled {
+    cursor: default;
+    opacity: 0.9;
+  }
+
+  .option-btn.correct {
+    border-color: var(--bg-success-border);
+    background: var(--bg-success);
+    color: #1b5e20;
+  }
+
+  .option-btn.incorrect {
+    border-color: var(--bg-error-border);
+    background: var(--bg-error);
+    color: #b71c1c;
+  }
+
+  .option-letter {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    border: 2px solid var(--border-color);
+    font-weight: 700;
+    font-size: 0.85rem;
+    flex-shrink: 0;
+    color: var(--text-muted);
+  }
+
+  .option-btn.correct .option-letter {
+    border-color: var(--bg-success-border);
+    color: var(--bg-success-border);
+  }
+
+  .option-btn.incorrect .option-letter {
+    border-color: var(--bg-error-border);
+    color: var(--bg-error-border);
+  }
+
+  .explanation {
+    display: none;
+    background: #f0f9ff;
+    border-left: 4px solid var(--text-link);
+    padding: var(--space-md);
+    border-radius: 0 var(--border-radius) var(--border-radius) 0;
+    font-size: 0.95rem;
+    color: var(--text-secondary);
+    margin-top: var(--space-sm);
+    animation: fadeIn 0.3s ease;
+  }
+
+  .explanation.visible {
+    display: block;
+  }
+
+  .explanation strong {
+    color: var(--text-primary);
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .quiz-score {
+    text-align: center;
+    font-size: 1.2rem;
+    font-weight: 700;
+    padding: var(--space-md);
+    background: var(--bg-table-header);
+    border-radius: var(--border-radius);
+    margin-bottom: var(--space-md);
+  }
+
+  .quiz-score.hidden {
+    display: none;
+  }
+
+  .quiz-controls {
+    text-align: center;
+  }
+
+  .btn {
+    display: inline-block;
+    padding: var(--space-sm) var(--space-lg);
+    border-radius: var(--border-radius);
+    font-family: var(--font-body);
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    border: 2px solid transparent;
+    transition: all var(--transition);
+  }
+
+  .btn-primary {
+    background: var(--text-link);
+    color: #fff;
+    border-color: var(--text-link);
+  }
+
+  .btn-primary:hover {
+    background: var(--text-link-hover);
+    border-color: var(--text-link-hover);
+    transform: translateY(-1px);
+    box-shadow: var(--shadow-md);
+  }
+
+  .btn-primary:active {
+    transform: translateY(0);
+  }
+
+  /* ============================================================
+     Exercise
+     ============================================================ */
+  .exercise-step {
+    background: var(--bg-card);
+    border-radius: var(--border-radius);
+    padding: var(--space-md);
+    margin-bottom: var(--space-md);
+    border: 1px solid var(--border-color);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .exercise-step h4 {
+    margin-top: 0;
+    margin-bottom: var(--space-sm);
+    color: var(--text-link);
+  }
+
+  .try-it {
+    background: #f0fdf4;
+    border: 2px dashed #22c55e;
+    border-radius: var(--border-radius);
+    padding: var(--space-md);
+    margin-top: var(--space-lg);
+  }
+
+  .try-it h4 {
+    margin-top: 0;
+    color: #15803d;
+  }
+
+  .try-it p {
+    margin-bottom: var(--space-sm);
+  }
+
+  /* ============================================================
+     Wrap-up & Footer
+     ============================================================ */
+  .key-takeaways {
+    background: var(--bg-card);
+    border-radius: var(--border-radius-lg);
+    padding: var(--space-lg);
+    box-shadow: var(--shadow-sm);
+    border: 1px solid var(--border-color);
+  }
+
+  .key-takeaways ul {
+    margin-bottom: 0;
+  }
+
+  .next-lesson {
+    background: #eff6ff;
+    border-radius: var(--border-radius);
+    padding: var(--space-md);
+    margin-top: var(--space-lg);
+    text-align: center;
+  }
+
+  .next-lesson a {
+    font-weight: 600;
+  }
+
+  footer {
+    margin-top: var(--space-xxl);
+    padding-top: var(--space-lg);
+    border-top: 2px solid var(--border-color);
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 0.9rem;
+  }
+
+  footer a {
+    color: var(--text-muted);
+  }
+
+  /* ============================================================
+     Print Styles
+     ============================================================ */
+  @media print {
+    body {
+      background: #fff;
+      font-size: 12pt;
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 100%;
+      padding: 0;
+    }
+
+    .lesson-header,
+    .quiz-container,
+    .key-takeaways,
+    .exercise-step,
+    .diagram,
+    .growth-chart,
+    .callout {
+      box-shadow: none;
+      border: 1px solid #ccc;
+    }
+
+    pre {
+      background: #f5f5f5;
+      color: #000;
+      box-shadow: none;
+      border: 1px solid #ddd;
+      white-space: pre-wrap;
+      word-wrap: break-word;
+    }
+
+    .option-btn {
+      border: 1px solid #ccc;
+      background: #fff;
+    }
+
+    .explanation {
+      display: block !important;
+      border: 1px solid #ccc;
+      background: #f9f9f9;
+    }
+
+    .btn,
+    .quiz-controls {
+      display: none;
+    }
+
+    h2 {
+      page-break-after: avoid;
+    }
+
+    .quiz-question {
+      page-break-inside: avoid;
+    }
+
+    a {
+      color: #000;
+      text-decoration: underline;
+    }
+
+    a[href]::after {
+      content: " (" attr(href) ")";
+      font-size: 0.8em;
+      color: #666;
+    }
+  }
+
+  /* ============================================================
+     Responsive
+     ============================================================ */
+  @media (max-width: 640px) {
+    .lesson-title {
+      font-size: 1.6rem;
+    }
+
+    h2 {
+      font-size: 1.25rem;
+    }
+
+    .container {
+      padding: var(--space-md);
+    }
+
+    .lesson-header {
+      padding: var(--space-lg);
+    }
+
+    .bar-n2 {
+      width: 200px;
+    }
+
+    .bar-nlog {
+      width: 120px;
+    }
+
+    .bar-n {
+      width: 80px;
+    }
+  }</style>
+</head>
+<body>
+<div class="container">
+  <header class="lesson-header">
+    <div class="lesson-meta"><span class="badge ">Lição 0037</span><span class="badge badge--secondary">~1 hora</span><span class="badge badge--secondary">Fase 5: Segurança</span></div>
+    <h1 class="lesson-title">CORS, CSP & Input Sanitization — Same-Origin Policy, CORS Preflight, Content Security Policy e Validação com Zod</h1>
+    <div class="lesson-summary"><ul><li><strong>Same-Origin Policy:</strong> Navegador bloqueia requisições entre origens diferentes por padrão.</li><li><strong>CORS:</strong> Mecanismo que relaxa a SOP seletivamente com headers específicos.</li><li><strong>Preflight:</strong> Requisição OPTIONS que verifica permissões antes do método real.</li><li><strong>CSP (Content Security Policy):</strong> Header que restringe quais recursos o navegador pode carregar.</li><li><strong>Input Sanitization:</strong> Validação rigorosa com Zod/Joi e sanitização HTML com DOMPurify.</li></ul></div>
+    <p class="lesson-context">Esta lição faz parte da Fase 5: Segurança. Pré-requisito: Lição 0036 (HTTPS/TLS).</p>
+  </header>
+  <div class="glossary-box" id="glossary"><h4 onclick="document.getElementById('glossary').classList.toggle('collapsed')">📖 Glossário</h4><div class="glossary-content"><p style="margin-bottom:0.5rem;font-size:0.9rem;color:var(--text-muted);">Clique no título para expandir/recolher.</p><table class="glossary-table"><thead><tr><th>Termo</th><th>Significado</th></tr></thead><tbody><tr><td class="func-sig"><code>Same-Origin Policy</code></td><td class="func-desc">Política de segurança do navegador que impede que uma origem acesse recursos de outra origem diferente.</td></tr><tr><td class="func-sig"><code>CORS (Cross-Origin Resource Sharing)</code></td><td class="func-desc">Mecanismo que permite que um servidor autorize requisições de origens diferentes via headers HTTP.</td></tr><tr><td class="func-sig"><code>Preflight</code></td><td class="func-desc">Requisição OPTIONS automática enviada pelo navegador antes de requisições "complexas" para verificar permissões CORS.</td></tr><tr><td class="func-sig"><code>CSP (Content Security Policy)</code></td><td class="func-desc">Header HTTP que controla quais fontes de conteúdo (scripts, estilos, imagens) o navegador pode carregar.</td></tr><tr><td class="func-sig"><code>Zod</code></td><td class="func-desc">Biblioteca de validação de esquemas TypeScript-first com inferência de tipos automática.</td></tr><tr><td class="func-sig"><code>DOMPurify</code></td><td class="func-desc">Biblioteca que sanitiza HTML removendo tags e atributos perigosos (XSS).</td></tr><tr><td class="func-sig"><code>Origin</code></td><td class="func-desc">Esquema + domínio + porta. Ex: https://meusite.com:443.</td></tr></tbody></table></div></div>
+  <section id="sec1"><h2>1. Same-Origin Policy & CORS</h2><p><strong>Same-Origin Policy (SOP)</strong> é uma regra de segurança do navegador: uma página em <code>https://app.meusite.com</code> não pode fazer fetch para <code>https://api.outrodominio.com</code> a menos que o servidor de destino autorize explicitamente.</p>
+<p><strong>CORS</strong> funciona com headers HTTP. O servidor envia:</p>
+<pre><code>// Resposta do servidor para request de origem diferente:
+Access-Control-Allow-Origin: https://app.meusite.com
+Access-Control-Allow-Methods: GET, POST, PUT, DELETE
+Access-Control-Allow-Headers: Content-Type, Authorization
+Access-Control-Max-Age: 86400   // cache preflight por 24h
+Access-Control-Allow-Credentials: true  // permite cookies/credenciais</code></pre>
+<p><strong>Preflight</strong>: para requisições "complexas" (métodos diferentes de GET/HEAD/POST, ou com headers customizados), o navegador envia um OPTIONS antes.</p>
+<pre><code>// CORS com Express usando middleware cors
+const cors = require('cors');
+
+// ✅ Configuração segura — origens explícitas
+const allowedOrigins = ['https://app.meusite.com', 'https://admin.meusite.com'];
+app.use(cors({
+  origin: (origin, callback) => {
+    // Permitir requisições sem origin (mobile, Postman) em desenvolvimento
+    if (!origin || allowedOrigins.includes(origin)) {
+      callback(null, true);
+    } else {
+      callback(new Error('Origin não autorizada'));
+    }
+  },
+  methods: ['GET', 'POST', 'PUT', 'DELETE'],
+  allowedHeaders: ['Content-Type', 'Authorization'],
+  credentials: true,          // permite cookies/Authorization header
+  maxAge: 86400               // cache do preflight por 24h
+}));
+
+// ❌ Nunca use em produção:
+// app.use(cors({ origin: '*' })); // libera para qualquer origem</code></pre></section>
+<section id="sec2"><h2>2. Content Security Policy (CSP)</h2><p><strong>CSP</strong> é um header HTTP que instrui o navegador sobre quais fontes de conteúdo são autorizadas. É a defesa mais eficaz contra XSS, mesmo que um script malicioso seja injetado no HTML.</p>
+<pre><code>// CSP via middleware manual no Express
+function cspMiddleware(req, res, next) {
+  res.setHeader(
+    'Content-Security-Policy',
+    [
+      "default-src 'self'",                    // apenas recursos da própria origem
+      "script-src 'self' 'nonce-abc123'",       // scripts: só self + nonce específico
+      "style-src 'self' 'unsafe-inline'",       // estilos: self + inline permitido
+      "img-src 'self' data: https:",            // imagens: self + base64 + HTTPS
+      "font-src 'self' https://fonts.gstatic.com",
+      "connect-src 'self' https://api.meusite.com",
+      "frame-ancestors 'none'",                 // evita clickjacking
+      "form-action 'self'",                     // forms só para mesma origem
+      "base-uri 'self'",                        // evita injeção de base tag
+      "upgrade-insecure-requests"               // força HTTPS em recursos HTTP
+    ].join('; ')
+  );
+  next();
+}
+
+app.use(cspMiddleware);</code></pre>
+<p>Com <strong>Helmet</strong>, configure CSP de forma mais declarativa:</p>
+<pre><code>const helmet = require('helmet');
+
+app.use(helmet.contentSecurityPolicy({
+  directives: {
+    defaultSrc: ["'self'"],
+    scriptSrc: ["'self'", (req, res) => `'nonce-${res.locals.nonce}'`],
+    styleSrc: ["'self'", "'unsafe-inline'"],
+    imgSrc: ["'self'", 'data:', 'https:'],
+    connectSrc: ["'self'", 'https://api.meusite.com'],
+    frameAncestors: ["'none'"],
+    formAction: ["'self'"]
+  }
+}));
+
+// Headers adicionais importantes:
+// X-Frame-Options: DENY — mesma função que frame-ancestors 'none'
+// X-Content-Type-Options: nosniff — impede MIME sniffing
+// Referrer-Policy: strict-origin-when-cross-origin</code></pre></section>
+<section id="sec3"><h2>3. Input Sanitization — Zod, Joi e DOMPurify</h2><p>Sanitização de entrada é a primeira linha de defesa. Nunca confie em dados recebidos do cliente. Use bibliotecas de validação de esquemas.</p>
+<pre><code>// Zod — validação com TypeScript-first e inferência automática
+const { z } = require('zod');
+
+const createUserSchema = z.object({
+  name: z.string().min(3).max(100),
+  email: z.string().email('Email inválido'),
+  age: z.number().int().min(18, 'Deve ser maior de 18 anos').max(120),
+  role: z.enum(['user', 'admin']).default('user'),
+  website: z.string().url().optional(),
+  tags: z.array(z.string()).max(10).optional()
+});
+
+// Middleware de validação genérica com Zod
+function validate(schema) {
+  return (req, res, next) => {
+    const result = schema.safeParse(req.body);
+    if (!result.success) {
+      const errors = result.error.errors.map(e => ({
+        path: e.path.join('.'),
+        message: e.message
+      }));
+      return res.status(400).json({ error: 'Dados inválidos', details: errors });
+    }
+    req.validatedBody = result.data; // body limpo e validado
+    next();
+  };
+}
+
+app.post('/users', validate(createUserSchema), async (req, res) => {
+  // req.validatedBody já está validado com tipos corretos
+  const user = await User.create(req.validatedBody);
+  res.status(201).json(user);
+});</code></pre>
+<p><strong>Sanitização de HTML</strong> para entradas que permitem rich text (comentários, posts):</p>
+<pre><code>const createDOMPurify = require('dompurify');
+const { JSDOM } = require('jsdom');
+const window = new JSDOM('').window;
+const DOMPurify = createDOMPurify(window);
+
+// Configuração restritiva — permite texto formatado básico
+const clean = DOMPurify.sanitize(dirtyHtml, {
+  ALLOWED_TAGS: ['b', 'i', 'em', 'strong', 'a', 'p', 'br', 'ul', 'ol', 'li', 'code', 'pre'],
+  ALLOWED_ATTR: ['href', 'target', 'rel'],
+  ALLOW_DATA_ATTR: false
+});
+
+// Middleware que sanitiza campos específicos
+function sanitizeHtml(...fields) {
+  return (req, res, next) => {
+    for (const field of fields) {
+      if (typeof req.body[field] === 'string') {
+        req.body[field] = DOMPurify.sanitize(req.body[field]);
+      }
+    }
+    next();
+  };
+}
+app.post('/comments', sanitizeHtml('text'), async (req, res) => { ... });</code></pre></section>
+  <section id="quiz"><h2>Quiz — Teste seus conhecimentos</h2>
+    <div class="quiz-container"><div id="quiz-content">
+    <div class="quiz-question" data-question="1">
+      <div class="question-text"><span class="question-number">1</span><span>Para que serve o preflight (OPTIONS) no CORS?</span></div>
+      
+      <div class="options"><button class="option-btn" data-correct="false"><span class="option-letter">A</span><span>Autenticar o usuário antes da requisição</span></button><button class="option-btn" data-correct="true"><span class="option-letter">B</span><span>Verificar se o servidor permite o método e headers antes de enviar a requisição real</span></button><button class="option-btn" data-correct="false"><span class="option-letter">C</span><span>Criptografar a requisição</span></button><button class="option-btn" data-correct="false"><span class="option-letter">D</span><span>Criar uma sessão temporária</span></button></div>
+      <div class="explanation"><strong>B.</strong> O preflight é uma requisição OPTIONS que o navegador envia automaticamente para métodos não simples (PUT, DELETE, PATCH) ou com headers customizados, verificando permissões antes da requisição real.</div>
+    </div>
+    <div class="quiz-question" data-question="2">
+      <div class="question-text"><span class="question-number">2</span><span>Qual header CSP previne que um script malicioso inline seja executado mesmo se injetado no HTML?</span></div>
+      
+      <div class="options"><button class="option-btn" data-correct="false"><span class="option-letter">A</span><span>X-Frame-Options</span></button><button class="option-btn" data-correct="true"><span class="option-letter">B</span><span>script-src com nonce ou hash</span></button><button class="option-btn" data-correct="false"><span class="option-letter">C</span><span>Access-Control-Allow-Origin</span></button><button class="option-btn" data-correct="false"><span class="option-letter">D</span><span>Strict-Transport-Security</span></button></div>
+      <div class="explanation"><strong>B.</strong> script-src com nonce ou hash permite apenas scripts com o nonce/hash correto. Mesmo que um atacante injete uma tag script, ela não será executada porque o nonce estará incorreto.</div>
+    </div>
+    <div class="quiz-question" data-question="3">
+      <div class="question-text"><span class="question-number">3</span><span>Qual a diferença entre validação (Zod) e sanitização (DOMPurify)?</span></div>
+      
+      <div class="options"><button class="option-btn" data-correct="false"><span class="option-letter">A</span><span>Não há diferença — fazem a mesma coisa</span></button><button class="option-btn" data-correct="true"><span class="option-letter">B</span><span>Validação verifica formato/tipos; sanitização remove conteúdo perigoso (ex: scripts)</span></button><button class="option-btn" data-correct="false"><span class="option-letter">C</span><span>Sanitização é para frontend, validação para backend</span></button><button class="option-btn" data-correct="false"><span class="option-letter">D</span><span>Validação é mais segura que sanitização</span></button></div>
+      <div class="explanation"><strong>B.</strong> Validação (Zod) confirma que os dados estão no formato esperado (tipo, tamanho, regex). Sanitização (DOMPurify) remove conteúdo malicioso de strings HTML, como tags script e event handlers.</div>
+    </div></div>
+      <div class="quiz-score hidden" id="quiz-score">Pontuação: <span id="score-correct">0</span> / <span id="score-total">3</span> corretas</div>
+      <div class="quiz-controls"><button class="btn btn-primary" id="btn-restart" style="display:none;">Reiniciar Quiz</button></div>
+    </div>
+  </section>
+  <section id="exercise"><h2>Exercício Prático — API Segura com Validação e CSP</h2><p>Implemente um endpoint completo com validação Zod, CSP headers e CORS configurado.</p><div class="exercise-step"><h4>Endpoint de Criação de Produto</h4><p>Proteja a rota POST /products com validação rigorosa, CSP e CORS configurados.</p><pre><code>const express = require('express');
+const cors = require('cors');
+const helmet = require('helmet');
+const { z } = require('zod');
+const app = express();
+
+app.use(express.json());
+app.use(helmet());
+
+// CORS configurado
+app.use(cors({
+  origin: ['https://loja.meusite.com'],
+  methods: ['GET', 'POST'],
+  allowedHeaders: ['Content-Type', 'Authorization'],
+  credentials: true
+}));
+
+// Schema Zod
+const productSchema = z.object({
+  name: z.string().min(3).max(200),
+  price: z.number().positive('Preço deve ser positivo'),
+  category: z.enum(['eletronicos', 'roupas', 'alimentos']),
+  description: z.string().max(2000).optional(),
+  tags: z.array(z.string()).max(5).optional(),
+  active: z.boolean().default(true)
+});
+
+// Middleware de validação
+function validate(schema) {
+  return (req, res, next) => {
+    const result = schema.safeParse(req.body);
+    if (!result.success) {
+      return res.status(400).json({
+        error: 'Dados inválidos',
+        details: result.error.errors.map(e => ({ path: e.path.join('.'), message: e.message }))
+      });
+    }
+    req.validatedBody = result.data;
+    next();
+  };
+}
+
+app.post('/products', validate(productSchema), (req, res) => {
+  const product = req.validatedBody;
+  // Salvar no banco...
+  res.status(201).json({ message: 'Produto criado', product });
+});
+
+app.listen(3000);</code></pre></div></section>
+  <section id="wrapup"><h2>Resumo e Próximos Passos</h2>
+    <div class="key-takeaways"><ul><li><strong>CORS:</strong> configure origens explícitas, nunca use origin: *. Preflight cache melhora performance.</li><li><strong>CSP:</strong> é a defesa mais forte contra XSS. Use nonce para scripts inline e report-uri para monitorar violações.</li><li><strong>Validação:</strong> Zod/Joi na camada de entrada. Sanitização com DOMPurify para rich text.</li><li><strong>Defesa em profundidade:</strong> CORS + CSP + Validação = múltiplas camadas de proteção.</li></ul></div>
+    <div class="next-lesson"><p style="margin-bottom:var(--space-xs);"><strong>Próxima lição:</strong> <a href="0038-rate-limiting.html">Lição 0038 — Rate Limiting & Brute Force Protection</a></p><p style="margin-bottom:0;font-size:0.9rem;color:var(--text-muted);">Token bucket, sliding window, express-rate-limit, Redis store e account lockout.</p></div>
+    <div class="callout" style="margin-top:var(--space-lg);"><p><strong>💬 Dúvidas?</strong> Se algo não ficou claro, pergunte! O agente é seu professor.</p></div>
+  </section>
+  <footer><p><strong>Lição 0037</strong> — CORS, CSP & Input Sanitization</p><p>Atualizado em <time datetime="2026-06-11">11 de Junho de 2026</time></p></footer>
+</div>
+<script>
+(function() {
+  const questions = document.querySelectorAll('.quiz-question');
+  const scoreEl = document.getElementById('quiz-score');
+  const scoreCorrectEl = document.getElementById('score-correct');
+  const scoreTotalEl = document.getElementById('score-total');
+  const restartBtn = document.getElementById('btn-restart');
+
+  let answered = new Set();
+  let correctCount = 0;
+
+  function updateScore() {
+    const total = questions.length;
+    scoreCorrectEl.textContent = correctCount;
+    scoreTotalEl.textContent = total;
+
+    if (answered.size === total) {
+      scoreEl.classList.remove('hidden');
+      restartBtn.style.display = 'inline-block';
+    }
+  }
+
+  function handleOptionClick(btn, questionEl) {
+    if (btn.disabled) return;
+
+    const qId = questionEl.dataset.question;
+    if (answered.has(qId)) return;
+    answered.add(qId);
+
+    const isCorrect = btn.dataset.correct === 'true';
+    const allButtons = questionEl.querySelectorAll('.option-btn');
+    const explanation = questionEl.querySelector('.explanation');
+
+    // Disable all buttons for this question
+    allButtons.forEach(b => {
+      b.disabled = true;
+      const bCorrect = b.dataset.correct === 'true';
+      if (bCorrect) {
+        b.classList.add('correct');
+      } else if (b === btn && !isCorrect) {
+        b.classList.add('incorrect');
+      }
+    });
+
+    if (isCorrect) {
+      correctCount++;
+    }
+
+    // Show explanation
+    explanation.classList.add('visible');
+
+    updateScore();
+  }
+
+  function resetQuiz() {
+    answered.clear();
+    correctCount = 0;
+    scoreEl.classList.add('hidden');
+    restartBtn.style.display = 'none';
+
+    questions.forEach(q => {
+      const buttons = q.querySelectorAll('.option-btn');
+      const explanation = q.querySelector('.explanation');
+
+      buttons.forEach(b => {
+        b.disabled = false;
+        b.classList.remove('correct', 'incorrect');
+      });
+
+      explanation.classList.remove('visible');
+    });
+  }
+
+  // Attach listeners
+  questions.forEach(q => {
+    const buttons = q.querySelectorAll('.option-btn');
+    buttons.forEach(btn => {
+      btn.addEventListener('click', () => handleOptionClick(btn, q));
+    });
+  });
+
+  restartBtn.addEventListener('click', resetQuiz);
+
+  // Initialize score total
+  scoreTotalEl.textContent = questions.length;
+})();
+</script>
+</body>
+</html>

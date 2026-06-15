@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Big O Cheat Sheet — Complexidade de Algoritmos</title>
+<style>
+  :root {
+    --bg: #fafaf9;
+    --fg: #1c1917;
+    --muted: #78716c;
+    --border: #e7e5e4;
+    --accent: #2563eb;
+    --accent-bg: #eff6ff;
+    --good: #16a34a;
+    --good-bg: #f0fdf4;
+    --warn: #ea580c;
+    --warn-bg: #fff7ed;
+    --bad: #dc2626;
+    --bad-bg: #fef2f2;
+    --code-bg: #f5f5f4;
+    --radius: 6px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+    line-height: 1.6;
+    color: var(--fg);
+    background: var(--bg);
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 2rem 1.5rem;
+  }
+  h1 { font-size: 1.8rem; margin-bottom: 0.25rem; }
+  h2 { font-size: 1.3rem; margin: 2rem 0 0.75rem; padding-bottom: 0.35rem; border-bottom: 2px solid var(--border); }
+  h3 { font-size: 1.05rem; margin: 1.25rem 0 0.5rem; }
+  p, li { margin-bottom: 0.5rem; }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  table { width: 100%; border-collapse: collapse; margin: 1rem 0; font-size: 0.9rem; }
+  th, td { padding: 0.5rem 0.75rem; text-align: left; border: 1px solid var(--border); }
+  th { background: var(--accent-bg); font-weight: 600; }
+  tr:nth-child(even) td { background: #fafaf9; }
+
+  code {
+    font-family: 'SF Mono', 'Fira Code', 'Fira Mono', Menlo, Consolas, monospace;
+    font-size: 0.85em;
+    background: var(--code-bg);
+    padding: 0.15em 0.35em;
+    border-radius: 3px;
+  }
+  pre {
+    background: #1e293b;
+    color: #e2e8f0;
+    padding: 1rem 1.25rem;
+    border-radius: var(--radius);
+    overflow-x: auto;
+    font-size: 0.82rem;
+    line-height: 1.5;
+    margin: 0.75rem 0;
+  }
+  pre code { background: none; padding: 0; font-size: inherit; }
+
+  .complexity { font-weight: 700; font-family: monospace; }
+  .c-o1    { color: var(--good); }
+  .c-ologn { color: #0d9488; }
+  .c-on    { color: #ca8a04; }
+  .c-onlogn{ color: var(--warn); }
+  .c-on2   { color: var(--bad); }
+  .c-on3   { color: var(--bad); }
+  .c-o2n   { color: #7c3aed; }
+  .c-onf   { color: #be185d; }
+
+  .note {
+    background: var(--accent-bg);
+    border-left: 3px solid var(--accent);
+    padding: 0.6rem 1rem;
+    border-radius: 0 var(--radius) var(--radius) 0;
+    margin: 0.75rem 0;
+    font-size: 0.9rem;
+  }
+
+  .back { font-size: 0.85rem; color: var(--muted); margin-bottom: 1.5rem; display: block; }
+
+  footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--border); font-size: 0.8rem; color: var(--muted); }
+
+  @media print {
+    body { background: white; font-size: 11pt; max-width: 100%; padding: 1cm; }
+    pre { background: #f5f5f4; color: #1c1917; border: 1px solid #d6d3d1; }
+    .note { background: white; }
+    table th { background: #f0f0f0; }
+  }
+</style>
+</head>
+<body>
+
+<p class="back"><a href="../lessons/0001-arrays-hashmaps-bigo.html">← Aula 0001</a> &nbsp;|&nbsp; <a href="../BACKEND-ROADMAP.md">Roadmap</a></p>
+
+<h1>Big O Cheat Sheet</h1>
+<p>Referência rápida de complexidade de tempo e espaço. Atualize conforme novos tópicos forem abordados nas aulas.</p>
+
+<h2>Complexidades Comuns (da melhor para a pior)</h2>
+
+<table>
+  <tr>
+    <th>Notação</th>
+    <th>Nome</th>
+    <th>Significado</th>
+    <th>Exemplo típico</th>
+  </tr>
+  <tr>
+    <td><span class="complexity c-o1">O(1)</span></td>
+    <td>Constante</td>
+    <td>Tempo não muda com o tamanho do input</td>
+    <td><code>arr[i]</code>, <code>map.get(key)</code></td>
+  </tr>
+  <tr>
+    <td><span class="complexity c-ologn">O(log n)</span></td>
+    <td>Logarítmica</td>
+    <td>Cada passo divide o problema pela metade</td>
+    <td>Binary search</td>
+  </tr>
+  <tr>
+    <td><span class="complexity c-on">O(n)</span></td>
+    <td>Linear</td>
+    <td>Tempo cresce proporcionalmente ao input</td>
+    <td><code>array.find()</code>, loop simples</td>
+  </tr>
+  <tr>
+    <td><span class="complexity c-onlogn">O(n log n)</span></td>
+    <td>Linearítmica</td>
+    <td>n operações logarítmicas</td>
+    <td>Merge sort, quicksort (caso médio)</td>
+  </tr>
+  <tr>
+    <td><span class="complexity c-on2">O(n²)</span></td>
+    <td>Quadrática</td>
+    <td>Para cada elemento, percorre todos os outros</td>
+    <td>Nested loops, bubble sort</td>
+  </tr>
+  <tr>
+    <td><span class="complexity c-on3">O(n³)</span></td>
+    <td>Cúbica</td>
+    <td>Três loops aninhados</td>
+    <td>Multiplicação de matrizes ingênua</td>
+  </tr>
+  <tr>
+    <td><span class="complexity c-o2n">O(2ⁿ)</span></td>
+    <td>Exponencial</td>
+    <td>Cada elemento adicionado dobra o tempo</td>
+    <td>Fibonacci recursivo ingênuo</td>
+  </tr>
+  <tr>
+    <td><span class="complexity c-onf">O(n!)</span></td>
+    <td>Fatorial</td>
+    <td>Explosão combinatória</td>
+    <td>Problema do caixeiro viajante (força bruta)</td>
+  </tr>
+</table>
+
+<h2>Operações em Arrays (JavaScript)</h2>
+
+<table>
+  <tr>
+    <th>Operação</th>
+    <th>Tempo</th>
+    <th>Espaço</th>
+    <th>Notas</th>
+  </tr>
+  <tr>
+    <td><code>arr[i]</code></td>
+    <td><span class="complexity c-o1">O(1)</span></td>
+    <td><span class="complexity c-o1">O(1)</span></td>
+    <td>Acesso por índice</td>
+  </tr>
+  <tr>
+    <td><code>push()</code></td>
+    <td><span class="complexity c-o1">O(1)</span></td>
+    <td><span class="complexity c-o1">O(1)</span></td>
+    <td>Adiciona ao final (amortizado)</td>
+  </tr>
+  <tr>
+    <td><code>pop()</code></td>
+    <td><span class="complexity c-o1">O(1)</span></td>
+    <td><span class="complexity c-o1">O(1)</span></td>
+    <td>Remove do final</td>
+  </tr>
+  <tr>
+    <td><code>unshift()</code></td>
+    <td><span class="complexity c-on">O(n)</span></td>
+    <td><span class="complexity c-o1">O(1)</span></td>
+    <td>Adiciona ao início — reindexa tudo</td>
+  </tr>
+  <tr>
+    <td><code>shift()</code></td>
+    <td><span class="complexity c-on">O(n)</span></td>
+    <td><span class="complexity c-o1">O(1)</span></td>
+    <td>Remove do início — reindexa tudo</td>
+  </tr>
+  <tr>
+    <td><code>splice(i, 1)</code></td>
+    <td><span class="complexity c-on">O(n)</span></td>
+    <td><span class="complexity c-o1">O(1)</span></td>
+    <td>Remove no meio — shift à direita</td>
+  </tr>
+  <tr>
+    <td><code>indexOf() / includes()</code></td>
+    <td><span class="complexity c-on">O(n)</span></td>
+    <td><span class="complexity c-o1">O(1)</span></td>
+    <td>Busca linear</td>
+  </tr>
+  <tr>
+    <td><code>sort()</code></td>
+    <td><span class="complexity c-onlogn">O(n log n)</span></td>
+    <td><span class="complexity c-ologn">O(log n)</span></td>
+    <td>Timsort (V8)</td>
+  </tr>
+  <tr>
+    <td><code>slice() / concat()</code></td>
+    <td><span class="complexity c-on">O(n)</span></td>
+    <td><span class="complexity c-on">O(n)</span></td>
+    <td>Copia elementos</td>
+  </tr>
+  <tr>
+    <td><code>forEach() / map() / filter()</code></td>
+    <td><span class="complexity c-on">O(n)</span></td>
+    <td><span class="complexity c-on">O(n)</span></td>
+    <td>Visita cada elemento</td>
+  </tr>
+</table>
+
+<h2>Operações em Hash Maps (Map / Set / Object)</h2>
+
+<table>
+  <tr>
+    <th>Operação</th>
+    <th>Tempo (médio)</th>
+    <th>Tempo (pior caso)</th>
+    <th>Notas</th>
+  </tr>
+  <tr>
+    <td><code>get(key)</code> / <code>obj[key]</code></td>
+    <td><span class="complexity c-o1">O(1)</span></td>
+    <td><span class="complexity c-on">O(n)</span></td>
+    <td>Pior caso: muitas colisões de hash</td>
+  </tr>
+  <tr>
+    <td><code>set(key, val)</code> / <code>obj[key] = val</code></td>
+    <td><span class="complexity c-o1">O(1)</span></td>
+    <td><span class="complexity c-on">O(n)</span></td>
+    <td></td>
+  </tr>
+  <tr>
+    <td><code>has(key)</code> / <code>delete(key)</code></td>
+    <td><span class="complexity c-o1">O(1)</span></td>
+    <td><span class="complexity c-on">O(n)</span></td>
+    <td></td>
+  </tr>
+  <tr>
+    <td><code>Set.has(val)</code> / <code>Set.add(val)</code></td>
+    <td><span class="complexity c-o1">O(1)</span></td>
+    <td><span class="complexity c-on">O(n)</span></td>
+    <td></td>
+  </tr>
+  <tr>
+    <td>Iterar <code>Map</code> / <code>Set</code></td>
+    <td><span class="complexity c-on">O(n)</span></td>
+    <td><span class="complexity c-on">O(n)</span></td>
+    <td></td>
+  </tr>
+</table>
+
+<h2>Regras para Calcular Big O</h2>
+
+<ol>
+  <li><strong>Ignorar constantes:</strong> O(2n) → O(n). O(100) → O(1).</li>
+  <li><strong>Termo dominante:</strong> O(n² + n) → O(n²). O(n! + n²) → O(n!).</li>
+  <li><strong>Multiplicação em loops aninhados:</strong> <code>for (x in n) { for (y in m) {} }</code> → O(n × m).</li>
+  <li><strong>Adição em loops sequenciais:</strong> <code>for (...) {}; for (...) {};</code> → O(n + m).</li>
+  <li><strong>Inputs diferentes, variáveis diferentes:</strong> Se o algoritmo processa dois arrays de tamanhos diferentes, use O(n + m), não O(2n).</li>
+</ol>
+
+<h2>Espaço (Space Complexity)</h2>
+
+<div class="note">
+  <strong>Space complexity</strong> mede memória <em>adicional</em> que o algoritmo aloca (não conta o input).
+</div>
+
+<table>
+  <tr><th>Cenário</th><th>Espaço</th></tr>
+  <tr><td>Criar um array do tamanho do input</td><td><span class="complexity c-on">O(n)</span></td></tr>
+  <tr><td>Criar uma matriz n×n</td><td><span class="complexity c-on2">O(n²)</span></td></tr>
+  <tr><td>Variáveis primitivas apenas</td><td><span class="complexity c-o1">O(1)</span></td></tr>
+  <tr><td>Recursão com profundidade n</td><td><span class="complexity c-on">O(n)</span> (call stack)</td></tr>
+</table>
+
+<footer>
+  Referência para o <a href="../BACKEND-ROADMAP.md">Backend Roadmap</a> — Fase 1: DSA. Atualizado: Junho 2026.
+</footer>
+
+</body>
+</html>

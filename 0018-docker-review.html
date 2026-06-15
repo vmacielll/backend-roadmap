@@ -1,0 +1,1178 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lição 0018 — Docker — Revisão Completa</title>
+<style>/* ============================================================
+     CSS Variables & Theme
+     ============================================================ */
+  :root {
+    --bg-body: #fafafa;
+    --bg-card: #ffffff;
+    --bg-code: #1e1e2e;
+    --bg-inline: #f3f4f6;
+    --bg-callout: #fff8e1;
+    --bg-callout-border: #ffcc02;
+    --bg-success: #e8f5e9;
+    --bg-success-border: #4caf50;
+    --bg-error: #ffebee;
+    --bg-error-border: #f44336;
+    --bg-table-header: #f5f5f5;
+    --bg-table-row-alt: #fafafa;
+
+    --text-primary: #1a1a2e;
+    --text-secondary: #4a4a6a;
+    --text-muted: #6b6b8a;
+    --text-code: #e0e0e0;
+    --text-link: #2563eb;
+    --text-link-hover: #1d4ed8;
+
+    --border-color: #e5e7eb;
+    --border-radius: 8px;
+    --border-radius-lg: 12px;
+
+    --font-body: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --font-mono: "SF Mono", "Fira Code", "Cascadia Code", "Consolas", "Monaco", monospace;
+
+    --shadow-sm: 0 1px 2px rgba(0,0,0,0.04);
+    --shadow-md: 0 4px 12px rgba(0,0,0,0.06);
+    --shadow-lg: 0 8px 24px rgba(0,0,0,0.08);
+
+    --space-xs: 0.5rem;
+    --space-sm: 0.75rem;
+    --space-md: 1.25rem;
+    --space-lg: 2rem;
+    --space-xl: 3rem;
+    --space-xxl: 4rem;
+
+    --transition: 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  /* ============================================================
+     Reset & Base
+     ============================================================ */
+  *, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    font-size: 16px;
+  }
+
+  body {
+    font-family: var(--font-body);
+    background: var(--bg-body);
+    color: var(--text-primary);
+    line-height: 1.7;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ============================================================
+     Layout
+     ============================================================ */
+  .container {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: var(--space-lg) var(--space-md);
+  }
+
+  /* ============================================================
+     Typography
+     ============================================================ */
+  h1, h2, h3, h4 {
+    font-weight: 700;
+    line-height: 1.3;
+    color: var(--text-primary);
+    margin-bottom: var(--space-sm);
+  }
+
+  h1 {
+    font-size: 2rem;
+    letter-spacing: -0.02em;
+    margin-bottom: var(--space-xs);
+  }
+
+  h2 {
+    font-size: 1.5rem;
+    margin-top: var(--space-xl);
+    padding-bottom: var(--space-xs);
+    border-bottom: 2px solid var(--border-color);
+  }
+
+  h3 {
+    font-size: 1.2rem;
+    margin-top: var(--space-lg);
+  }
+
+  h4 {
+    font-size: 1rem;
+    margin-top: var(--space-md);
+  }
+
+  p {
+    margin-bottom: var(--space-md);
+    color: var(--text-secondary);
+  }
+
+  a {
+    color: var(--text-link);
+    text-decoration: none;
+    border-bottom: 1px solid transparent;
+    transition: border-color var(--transition), color var(--transition);
+  }
+
+  a:hover {
+    color: var(--text-link-hover);
+    border-bottom-color: var(--text-link-hover);
+  }
+
+  ul, ol {
+    margin-bottom: var(--space-md);
+    padding-left: var(--space-lg);
+    color: var(--text-secondary);
+  }
+
+  li {
+    margin-bottom: var(--space-xs);
+  }
+
+  strong {
+    color: var(--text-primary);
+    font-weight: 600;
+  }
+
+  /* ============================================================
+     Header
+     ============================================================ */
+  .lesson-header {
+    background: var(--bg-card);
+    border-radius: var(--border-radius-lg);
+    padding: var(--space-xl);
+    margin-bottom: var(--space-xl);
+    box-shadow: var(--shadow-md);
+    border: 1px solid var(--border-color);
+  }
+
+  .lesson-meta {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+    margin-bottom: var(--space-sm);
+    flex-wrap: wrap;
+  }
+
+  .badge {
+    display: inline-block;
+    padding: 0.25rem 0.6rem;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    background: #1e1e2e;
+    color: #fff;
+  }
+
+  .badge--secondary {
+    background: #e0e7ff;
+    color: #3730a3;
+  }
+
+  .lesson-title {
+    font-size: 2.25rem;
+    margin-bottom: var(--space-md);
+  }
+
+  .lesson-summary {
+    background: #f8fafc;
+    border-left: 4px solid var(--text-link);
+    padding: var(--space-md);
+    border-radius: 0 var(--border-radius) var(--border-radius) 0;
+    margin-bottom: var(--space-md);
+  }
+
+  .lesson-summary ul {
+    margin-bottom: 0;
+    padding-left: var(--space-md);
+  }
+
+  .lesson-summary li {
+    margin-bottom: var(--space-xs);
+  }
+
+  .lesson-summary li:last-child {
+    margin-bottom: 0;
+  }
+
+  .lesson-context {
+    font-size: 0.9rem;
+    color: var(--text-muted);
+    margin-bottom: 0;
+  }
+
+  .lesson-context a {
+    color: var(--text-muted);
+    border-bottom: 1px solid var(--text-muted);
+  }
+
+  .lesson-context a:hover {
+    color: var(--text-link);
+    border-bottom-color: var(--text-link);
+  }
+
+  /* ============================================================
+     Sections
+     ============================================================ */
+  section {
+    margin-bottom: var(--space-xl);
+  }
+
+  /* ============================================================
+     Tables
+     ============================================================ */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: var(--space-lg);
+    font-size: 0.95rem;
+    background: var(--bg-card);
+    border-radius: var(--border-radius);
+    overflow: hidden;
+    box-shadow: var(--shadow-sm);
+    border: 1px solid var(--border-color);
+  }
+
+  thead {
+    background: var(--bg-table-header);
+  }
+
+  th {
+    text-align: left;
+    padding: var(--space-sm) var(--space-md);
+    font-weight: 600;
+    color: var(--text-primary);
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    border-bottom: 2px solid var(--border-color);
+  }
+
+  td {
+    padding: var(--space-sm) var(--space-md);
+    border-bottom: 1px solid var(--border-color);
+    color: var(--text-secondary);
+    vertical-align: top;
+  }
+
+  tbody tr:nth-child(even) {
+    background: var(--bg-table-row-alt);
+  }
+
+  tbody tr:last-child td {
+    border-bottom: none;
+  }
+
+  code {
+    font-family: var(--font-mono);
+    font-size: 0.9em;
+    background: var(--bg-inline);
+    padding: 0.15em 0.4em;
+    border-radius: 4px;
+    color: var(--text-primary);
+  }
+
+  /* ============================================================
+     Code Blocks
+     ============================================================ */
+  pre {
+    background: var(--bg-code);
+    color: var(--text-code);
+    padding: var(--space-md);
+    border-radius: var(--border-radius);
+    overflow-x: auto;
+    margin-bottom: var(--space-lg);
+    font-family: var(--font-mono);
+    font-size: 0.9rem;
+    line-height: 1.6;
+    box-shadow: var(--shadow-md);
+    position: relative;
+  }
+
+  pre code {
+    background: none;
+    padding: 0;
+    color: inherit;
+    font-size: inherit;
+  }
+
+  /* Syntax highlighting colors */
+  .token-keyword { color: #ff79c6; }
+  .token-function { color: #8be9fd; }
+  .token-string { color: #f1fa8c; }
+  .token-number { color: #bd93f9; }
+  .token-comment { color: #6272a4; font-style: italic; }
+  .token-operator { color: #ff79c6; }
+  .token-punctuation { color: #f8f8f2; }
+  .token-property { color: #50fa7b; }
+
+  /* ============================================================
+     Callouts
+     ============================================================ */
+  .callout {
+    background: var(--bg-callout);
+    border-left: 4px solid var(--bg-callout-border);
+    padding: var(--space-md);
+    border-radius: 0 var(--border-radius) var(--border-radius) 0;
+    margin-bottom: var(--space-lg);
+    font-size: 0.95rem;
+  }
+
+  .callout p:last-child {
+    margin-bottom: 0;
+  }
+
+  .callout strong {
+    color: #b28704;
+  }
+
+  /* ============================================================
+     Glossary / Funções JS
+     ============================================================ */
+  .glossary-box {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: var(--border-radius-lg);
+    padding: var(--space-md) var(--space-lg);
+    margin-bottom: var(--space-xl);
+  }
+  .glossary-box h4 {
+    margin-top: 0;
+    cursor: pointer;
+    user-select: none;
+  }
+  .glossary-box h4::after {
+    content: ' ▾';
+    font-size: 0.85rem;
+    color: var(--text-muted);
+  }
+  .glossary-box.collapsed h4::after {
+    content: ' ▸';
+  }
+  .glossary-content { display: block; }
+  .glossary-box.collapsed .glossary-content { display: none; }
+  .glossary-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; margin-bottom: 0; box-shadow: none; border: none; }
+  .glossary-table th { font-size: 0.78rem; padding: 0.4rem 0.6rem; }
+  .glossary-table td { padding: 0.35rem 0.6rem; vertical-align: top; }
+  .glossary-table code { font-size: 0.82rem; }
+  .func-sig { white-space: nowrap; }
+  .func-desc { min-width: 0; }
+
+  /* ============================================================
+     Growth Curve Visual (ASCII Art)
+     ============================================================ */
+  .growth-chart {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: var(--border-radius);
+    padding: var(--space-md);
+    margin-bottom: var(--space-lg);
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    line-height: 1.5;
+    overflow-x: auto;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .growth-chart pre {
+    background: none;
+    color: var(--text-primary);
+    padding: 0;
+    margin: 0;
+    box-shadow: none;
+    font-size: 0.85rem;
+  }
+
+  .growth-label {
+    display: inline-block;
+    width: 80px;
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+
+  .growth-bar {
+    display: inline-block;
+    height: 14px;
+    border-radius: 2px;
+    margin-right: 8px;
+    vertical-align: middle;
+  }
+
+  .bar-1 { background: #4caf50; width: 20px; }
+  .bar-log { background: #2196f3; width: 60px; }
+  .bar-n { background: #ff9800; width: 120px; }
+  .bar-nlog { background: #ff5722; width: 200px; }
+  .bar-n2 { background: #f44336; width: 380px; }
+
+  /* ============================================================
+     Diagrams
+     ============================================================ */
+  .diagram {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: var(--border-radius);
+    padding: var(--space-md);
+    margin-bottom: var(--space-lg);
+    text-align: center;
+    font-family: var(--font-mono);
+    font-size: 0.9rem;
+    line-height: 1.8;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .diagram-box {
+    display: inline-block;
+    padding: 0.5rem 1rem;
+    border: 2px solid var(--text-link);
+    border-radius: var(--border-radius);
+    margin: 0.25rem;
+    background: #eff6ff;
+    color: var(--text-primary);
+    font-weight: 600;
+  }
+
+  .diagram-arrow {
+    color: var(--text-muted);
+    font-size: 1.2rem;
+    margin: 0 0.5rem;
+  }
+
+  /* ============================================================
+     Quiz
+     ============================================================ */
+  .quiz-container {
+    background: var(--bg-card);
+    border-radius: var(--border-radius-lg);
+    padding: var(--space-xl);
+    box-shadow: var(--shadow-md);
+    border: 1px solid var(--border-color);
+  }
+
+  .quiz-question {
+    margin-bottom: var(--space-xl);
+    padding-bottom: var(--space-lg);
+    border-bottom: 1px solid var(--border-color);
+  }
+
+  .quiz-question:last-child {
+    border-bottom: none;
+    margin-bottom: 0;
+    padding-bottom: 0;
+  }
+
+  .question-number {
+    display: inline-block;
+    background: var(--text-link);
+    color: #fff;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    text-align: center;
+    line-height: 28px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    margin-right: var(--space-xs);
+  }
+
+  .question-text {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: var(--space-md);
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-xs);
+  }
+
+  .question-text pre {
+    margin-top: var(--space-sm);
+    margin-bottom: 0;
+  }
+
+  .options {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+    margin-bottom: var(--space-md);
+  }
+
+  .option-btn {
+    text-align: left;
+    padding: var(--space-sm) var(--space-md);
+    border: 2px solid var(--border-color);
+    border-radius: var(--border-radius);
+    background: var(--bg-card);
+    cursor: pointer;
+    font-family: var(--font-body);
+    font-size: 1rem;
+    color: var(--text-secondary);
+    transition: all var(--transition);
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+  }
+
+  .option-btn:hover:not(:disabled) {
+    border-color: var(--text-link);
+    background: #eff6ff;
+    transform: translateX(4px);
+  }
+
+  .option-btn:disabled {
+    cursor: default;
+    opacity: 0.9;
+  }
+
+  .option-btn.correct {
+    border-color: var(--bg-success-border);
+    background: var(--bg-success);
+    color: #1b5e20;
+  }
+
+  .option-btn.incorrect {
+    border-color: var(--bg-error-border);
+    background: var(--bg-error);
+    color: #b71c1c;
+  }
+
+  .option-letter {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    border: 2px solid var(--border-color);
+    font-weight: 700;
+    font-size: 0.85rem;
+    flex-shrink: 0;
+    color: var(--text-muted);
+  }
+
+  .option-btn.correct .option-letter {
+    border-color: var(--bg-success-border);
+    color: var(--bg-success-border);
+  }
+
+  .option-btn.incorrect .option-letter {
+    border-color: var(--bg-error-border);
+    color: var(--bg-error-border);
+  }
+
+  .explanation {
+    display: none;
+    background: #f0f9ff;
+    border-left: 4px solid var(--text-link);
+    padding: var(--space-md);
+    border-radius: 0 var(--border-radius) var(--border-radius) 0;
+    font-size: 0.95rem;
+    color: var(--text-secondary);
+    margin-top: var(--space-sm);
+    animation: fadeIn 0.3s ease;
+  }
+
+  .explanation.visible {
+    display: block;
+  }
+
+  .explanation strong {
+    color: var(--text-primary);
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .quiz-score {
+    text-align: center;
+    font-size: 1.2rem;
+    font-weight: 700;
+    padding: var(--space-md);
+    background: var(--bg-table-header);
+    border-radius: var(--border-radius);
+    margin-bottom: var(--space-md);
+  }
+
+  .quiz-score.hidden {
+    display: none;
+  }
+
+  .quiz-controls {
+    text-align: center;
+  }
+
+  .btn {
+    display: inline-block;
+    padding: var(--space-sm) var(--space-lg);
+    border-radius: var(--border-radius);
+    font-family: var(--font-body);
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    border: 2px solid transparent;
+    transition: all var(--transition);
+  }
+
+  .btn-primary {
+    background: var(--text-link);
+    color: #fff;
+    border-color: var(--text-link);
+  }
+
+  .btn-primary:hover {
+    background: var(--text-link-hover);
+    border-color: var(--text-link-hover);
+    transform: translateY(-1px);
+    box-shadow: var(--shadow-md);
+  }
+
+  .btn-primary:active {
+    transform: translateY(0);
+  }
+
+  /* ============================================================
+     Exercise
+     ============================================================ */
+  .exercise-step {
+    background: var(--bg-card);
+    border-radius: var(--border-radius);
+    padding: var(--space-md);
+    margin-bottom: var(--space-md);
+    border: 1px solid var(--border-color);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .exercise-step h4 {
+    margin-top: 0;
+    margin-bottom: var(--space-sm);
+    color: var(--text-link);
+  }
+
+  .try-it {
+    background: #f0fdf4;
+    border: 2px dashed #22c55e;
+    border-radius: var(--border-radius);
+    padding: var(--space-md);
+    margin-top: var(--space-lg);
+  }
+
+  .try-it h4 {
+    margin-top: 0;
+    color: #15803d;
+  }
+
+  .try-it p {
+    margin-bottom: var(--space-sm);
+  }
+
+  /* ============================================================
+     Wrap-up & Footer
+     ============================================================ */
+  .key-takeaways {
+    background: var(--bg-card);
+    border-radius: var(--border-radius-lg);
+    padding: var(--space-lg);
+    box-shadow: var(--shadow-sm);
+    border: 1px solid var(--border-color);
+  }
+
+  .key-takeaways ul {
+    margin-bottom: 0;
+  }
+
+  .next-lesson {
+    background: #eff6ff;
+    border-radius: var(--border-radius);
+    padding: var(--space-md);
+    margin-top: var(--space-lg);
+    text-align: center;
+  }
+
+  .next-lesson a {
+    font-weight: 600;
+  }
+
+  footer {
+    margin-top: var(--space-xxl);
+    padding-top: var(--space-lg);
+    border-top: 2px solid var(--border-color);
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 0.9rem;
+  }
+
+  footer a {
+    color: var(--text-muted);
+  }
+
+  /* ============================================================
+     Print Styles
+     ============================================================ */
+  @media print {
+    body {
+      background: #fff;
+      font-size: 12pt;
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 100%;
+      padding: 0;
+    }
+
+    .lesson-header,
+    .quiz-container,
+    .key-takeaways,
+    .exercise-step,
+    .diagram,
+    .growth-chart,
+    .callout {
+      box-shadow: none;
+      border: 1px solid #ccc;
+    }
+
+    pre {
+      background: #f5f5f5;
+      color: #000;
+      box-shadow: none;
+      border: 1px solid #ddd;
+      white-space: pre-wrap;
+      word-wrap: break-word;
+    }
+
+    .option-btn {
+      border: 1px solid #ccc;
+      background: #fff;
+    }
+
+    .explanation {
+      display: block !important;
+      border: 1px solid #ccc;
+      background: #f9f9f9;
+    }
+
+    .btn,
+    .quiz-controls {
+      display: none;
+    }
+
+    h2 {
+      page-break-after: avoid;
+    }
+
+    .quiz-question {
+      page-break-inside: avoid;
+    }
+
+    a {
+      color: #000;
+      text-decoration: underline;
+    }
+
+    a[href]::after {
+      content: " (" attr(href) ")";
+      font-size: 0.8em;
+      color: #666;
+    }
+  }
+
+  /* ============================================================
+     Responsive
+     ============================================================ */
+  @media (max-width: 640px) {
+    .lesson-title {
+      font-size: 1.6rem;
+    }
+
+    h2 {
+      font-size: 1.25rem;
+    }
+
+    .container {
+      padding: var(--space-md);
+    }
+
+    .lesson-header {
+      padding: var(--space-lg);
+    }
+
+    .bar-n2 {
+      width: 200px;
+    }
+
+    .bar-nlog {
+      width: 120px;
+    }
+
+    .bar-n {
+      width: 80px;
+    }
+  }</style>
+</head>
+<body>
+<div class="container">
+  <header class="lesson-header">
+    <div class="lesson-meta"><span class="badge ">Lição 0018</span><span class="badge badge--secondary">~1 hora</span><span class="badge badge--secondary">Fase 3: Infraestrutura</span></div>
+    <h1 class="lesson-title">Docker — Revisão Completa — Dockerfile, Multi-stage Builds, Docker Compose e Debugging</h1>
+    <div class="lesson-summary"><ul><li><strong>Dockerfile best practices:</strong> FROM, COPY, RUN, CMD, ENV, layer caching e .dockerignore.</li><li><strong>Multi-stage builds:</strong> Separe build em estágios para imagens menores e mais seguras.</li><li><strong>Docker Compose:</strong> Orquestre múltiplos serviços com redes, volumes e variáveis de ambiente.</li><li><strong>Debugging de containers:</strong> logs, exec, healthchecks e docker inspect.</li><li><strong>Produção:</strong> Imagens otimizadas, usuário não-root, healthchecks e scanners de vulnerabilidade.</li></ul></div>
+    <p class="lesson-context">Esta lição faz parte da Fase 3: Infraestrutura. Pré-requisito: Lição 0017 (Concorrência).</p>
+  </header>
+  <div class="glossary-box" id="glossary"><h4 onclick="document.getElementById('glossary').classList.toggle('collapsed')">📖 Glossário</h4><div class="glossary-content"><p style="margin-bottom:0.5rem;font-size:0.9rem;color:var(--text-muted);">Clique no título para expandir/recolher.</p><table class="glossary-table"><thead><tr><th>Termo</th><th>Significado</th></tr></thead><tbody><tr><td class="func-sig"><code>Image Layer</code></td><td class="func-desc">Cada instrução (RUN, COPY) cria uma camada. Camadas são cacheadas e reutilizadas entre builds.</td></tr><tr><td class="func-sig"><code>Multi-stage Build</code></td><td class="func-desc">Usa múltiplos FROM no Dockerfile. O estágio final copia apenas artefatos necessários do estágio de build.</td></tr><tr><td class="func-sig"><code>Docker Compose</code></td><td class="func-desc">Ferramenta para definir e executar multi-containers com um único arquivo YAML (services, networks, volumes).</td></tr><tr><td class="func-sig"><code>Healthcheck</code></td><td class="func-desc">Instrução do Dockerfile que define um comando periódico para verificar se o container está saudável.</td></tr><tr><td class="func-sig"><code>.dockerignore</code></td><td class="func-desc">Arquivo que exclui arquivos/pastas do contexto de build. Reduz tamanho e melhora segurança.</td></tr></tbody></table></div></div>
+  <section id="sec1"><h2>1. Dockerfile Fundamentals — FROM, COPY, RUN, CMD, ENV</h2><p>O <strong>Dockerfile</strong> é a receita de construção da imagem. Cada instrução cria uma camada (layer) que é cacheadada. Entender a ordem e o impacto de cada instrução é essencial para builds rápidos e imagens seguras.</p>
+<pre><code># ❌ Dockerfile ineficiente — camadas grandes e desordenadas
+FROM node:18
+WORKDIR /app
+COPY . .            # copia TUDO, incluindo node_modules
+RUN npm install     # toda alteração no código invalida o cache
+RUN npm run build
+CMD ["node", "dist/index.js"]
+
+# ✅ Dockerfile otimizado — camadas cacheadas por frequência de mudança
+FROM node:18-alpine AS base
+WORKDIR /app
+
+# 1. Dependências (mudam com menos frequência)
+COPY package.json package-lock.json ./
+RUN npm ci --only=production   # npm ci é mais rápido e previsível
+
+# 2. Código fonte (muda com mais frequência — última camada)
+COPY . .
+
+# 3. Build e runtime
+RUN npm run build
+EXPOSE 3000
+
+# Segurança: não rode como root
+USER node
+CMD ["node", "dist/index.js"]</code></pre>
+<p><strong>Layer Caching:</strong> a ordem importa. Coloque instruções que mudam com menos frequência (instalação de dependências) antes das que mudam mais (cópia do código). Use <code>.dockerignore</code> para excluir node_modules, .git, .env.</p>
+<pre><code># .dockerignore
+node_modules
+.git
+.env
+*.log
+dist
+coverage</code></pre>
+<p><strong>ENV vs ARG:</strong> ENV persiste na imagem final (runtime), ARG só está disponível durante o build. Use ARG para versões e tokens de build, ENV para configuração de runtime.</p>
+<pre><code>ARG NODE_VERSION=18
+FROM node:${NODE_VERSION}-alpine
+ENV NODE_ENV=production
+ENV PORT=3000</code></pre></section>
+<section id="sec2"><h2>2. Multi-stage Builds & Docker Compose</h2><p><strong>Multi-stage builds</strong> permitem usar múltiplos estágios no mesmo Dockerfile. O estágio final copia apenas o necessário dos estágios anteriores — resultando em imagens muito menores e sem ferramentas de build.</p>
+<pre><code># Estágio 1: Build
+FROM node:18-alpine AS builder
+WORKDIR /app
+COPY package*.json ./
+RUN npm ci
+COPY . .
+RUN npm run build
+
+# Estágio 2: Produção — imagem mínima
+FROM node:18-alpine AS production
+WORKDIR /app
+
+# Copia apenas o necessário do builder
+COPY --from=builder /app/package.json ./
+COPY --from=builder /app/dist ./dist
+COPY --from=builder /app/node_modules ./node_modules
+
+USER node
+EXPOSE 3000
+CMD ["node", "dist/index.js"]
+
+# Estágio 3: Testes (opcional)
+FROM builder AS test
+RUN npm test</code></pre>
+<p><strong>Docker Compose</strong> orquestra múltiplos containers com redes, volumes e variáveis de ambiente em um único arquivo YAML.</p>
+<pre><code># docker-compose.yml
+version: '3.8'
+
+services:
+  app:
+    build: .
+    ports:
+      - "3000:3000"
+    environment:
+      - NODE_ENV=production
+      - DB_HOST=postgres
+      - REDIS_HOST=redis
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_started
+
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: myapp
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+
+volumes:
+  pgdata:
+  redis_data:
+
+networks:
+  default:
+    driver: bridge</code></pre>
+<div class="callout"><p><strong>💡</strong> <strong>Dica:</strong> Sempre especifique versões de imagem (node:18-alpine, postgres:16-alpine) em vez de usar "latest". "latest" muda sem aviso e quebra seu ambiente.</p></div></section>
+<section id="sec3"><h2>3. Debugging Containers — Logs, Exec, Healthchecks</h2><p>Debugging em containers requer ferramentas específicas. Você não pode simplesmente "entrar" no servidor — você precisa dos comandos certos.</p>
+<h4>Comandos essenciais</h4>
+<pre><code># Logs em tempo real
+docker logs -f my-container
+
+# Executar comando dentro do container rodando
+docker exec -it my-container sh
+docker exec -it my-container node -e "console.log(process.env)"
+
+# Inspecionar configuração do container
+docker inspect my-container | jq '.[].Config'
+
+# Verificar uso de recursos
+docker stats my-container
+
+# Copiar arquivos para/de container
+docker cp my-container:/app/logs/app.log ./logs/</code></pre>
+<h4>Healthchecks</h4>
+<p>Healthchecks permitem que o Docker (ou orquestradores como Kubernetes) saibam se o container está realmente funcionando, não apenas "vivo".</p>
+<pre><code># Dockerfile com healthcheck
+FROM node:18-alpine
+WORKDIR /app
+COPY . .
+HEALTHCHECK --interval=30s --timeout=3s --start-period=10s --retries=3   CMD curl -f http://localhost:3000/health || exit 1
+CMD ["node", "server.js"]</code></pre>
+<h4>Debugging avançado</h4>
+<pre><code># Ver processos dentro do container
+docker top my-container
+
+# Ver logs desde uma data específica
+docker logs --since 2026-06-10T10:00:00 my-container
+
+# Executar container temporário para debugging
+docker run -it --rm --network container:my-app node:18-alpine sh
+
+# Ver alterações no filesystem do container
+docker diff my-container
+
+# Salvar imagem e analisar camadas
+docker save my-app:latest | tar -xO manifest.json | jq .</code></pre>
+<div class="callout"><p><strong>⚠️</strong> <strong>Nunca instale ferramentas de debugging</strong> (curl, vim, bash) na imagem de produção. Use <code>docker exec</code> com uma imagem sidecar ou mantenha uma imagem de debug separada.</p></div></section>
+  <section id="quiz"><h2>Quiz — Teste seus conhecimentos</h2>
+    <div class="quiz-container"><div id="quiz-content">
+    <div class="quiz-question" data-question="1">
+      <div class="question-text"><span class="question-number">1</span><span>Qual a diferença entre CMD e ENTRYPOINT no Dockerfile?</span></div>
+      
+      <div class="options"><button class="option-btn" data-correct="false"><span class="option-letter">A</span><span>CMD é obrigatório, ENTRYPOINT é opcional</span></button><button class="option-btn" data-correct="true"><span class="option-letter">B</span><span>CMD define argumentos padrão que podem ser sobrescritos; ENTRYPOINT define o executável principal</span></button><button class="option-btn" data-correct="false"><span class="option-letter">C</span><span>CMD executa durante o build, ENTRYPOINT executa no runtime</span></button><button class="option-btn" data-correct="false"><span class="option-letter">D</span><span>Não há diferença — são sinônimos</span></button></div>
+      <div class="explanation"><strong>B.</strong> ENTRYPOINT define o binário principal (ex: ["node"]). CMD fornece argumentos padrão que podem ser sobrescritos ao rodar o container. Juntos: ENTRYPOINT ["node"], CMD ["index.js"] → node index.js.</div>
+    </div>
+    <div class="quiz-question" data-question="2">
+      <div class="question-text"><span class="question-number">2</span><span>Por que multi-stage builds são recomendados para produção?</span></div>
+      
+      <div class="options"><button class="option-btn" data-correct="false"><span class="option-letter">A</span><span>Porque executam mais rápido em produção</span></button><button class="option-btn" data-correct="true"><span class="option-letter">B</span><span>Porque permitem imagens menores ao copiar apenas artefatos necessários, excluindo ferramentas de build</span></button><button class="option-btn" data-correct="false"><span class="option-letter">C</span><span>Porque reduzem o custo do Docker Hub</span></button><button class="option-btn" data-correct="false"><span class="option-letter">D</span><span>Porque eliminam a necessidade de .dockerignore</span></button></div>
+      <div class="explanation"><strong>B.</strong> Multi-stage builds separam o ambiente de build do ambiente de runtime. O estágio final contém apenas binários/artefatos compilados, resultando em imagens 5-10x menores e sem ferramentas que aumentam a superfície de ataque.</div>
+    </div>
+    <div class="quiz-question" data-question="3">
+      <div class="question-text"><span class="question-number">3</span><span>Para que serve o comando docker exec?</span></div>
+      
+      <div class="options"><button class="option-btn" data-correct="false"><span class="option-letter">A</span><span>Para parar um container em execução</span></button><button class="option-btn" data-correct="true"><span class="option-letter">B</span><span>Para executar um comando dentro de um container que já está rodando</span></button><button class="option-btn" data-correct="false"><span class="option-letter">C</span><span>Para criar um novo container a partir de uma imagem</span></button><button class="option-btn" data-correct="false"><span class="option-letter">D</span><span>Para baixar uma imagem do registro</span></button></div>
+      <div class="explanation"><strong>B.</strong> docker exec permite executar comandos (como sh, node -e, curl) dentro de um container em execução. Essencial para debugging: "docker exec -it meu-container sh".</div>
+    </div></div>
+      <div class="quiz-score hidden" id="quiz-score">Pontuação: <span id="score-correct">0</span> / <span id="score-total">3</span> corretas</div>
+      <div class="quiz-controls"><button class="btn btn-primary" id="btn-restart" style="display:none;">Reiniciar Quiz</button></div>
+    </div>
+  </section>
+  <section id="exercise"><h2>Exercício Prático — Dockerfile Multi-stage para Node.js</h2><p>Crie um Dockerfile de produção completo com multi-stage build para uma aplicação Node.js. A imagem final deve ser mínima, segura e com healthcheck.</p><div class="exercise-step"><h4>Dockerfile de produção com 3 estágios</h4><p>Implemente os estágios: dependencies (instala dependências), build (compila código), production (imagem final mínima).</p><pre><code># === Estágio 1: Dependências ===
+FROM node:18-alpine AS deps
+WORKDIR /app
+COPY package.json package-lock.json ./
+RUN npm ci --only=production
+
+# === Estágio 2: Build ===
+FROM node:18-alpine AS builder
+WORKDIR /app
+COPY package.json package-lock.json ./
+RUN npm ci
+COPY . .
+RUN npm run build
+
+# === Estágio 3: Produção (imagem final) ===
+FROM node:18-alpine AS production
+WORKDIR /app
+
+# Variáveis de ambiente
+ENV NODE_ENV=production
+ENV PORT=3000
+
+# Copia dependências de produção do deps
+COPY --from=deps /app/node_modules ./node_modules
+
+# Copia artefatos compilados do builder
+COPY --from=builder /app/dist ./dist
+COPY package.json ./
+
+# Segurança: usuário não-root
+USER node
+
+# Healthcheck
+HEALTHCHECK --interval=30s --timeout=3s --start-period=10s --retries=3 \
+  CMD wget --no-verbose --tries=1 --spider http://localhost:${PORT}/health || exit 1
+
+EXPOSE ${PORT}
+CMD ["node", "dist/index.js"]</code></pre></div><div class="exercise-step"><h4>Docker Compose para desenvolvimento</h4><p>Crie um docker-compose.yml que sobe a aplicação, PostgreSQL e Redis, com volumes e healthchecks.</p><pre><code>version: '3.8'
+
+services:
+  app:
+    build:
+      context: .
+      target: production
+    ports:
+      - "${PORT}:3000"
+    environment:
+      - NODE_ENV=production
+      - DB_HOST=postgres
+      - REDIS_HOST=redis
+    depends_on:
+      postgres:
+        condition: service_healthy
+    volumes:
+      - ./logs:/app/logs
+
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: myapp
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  pgdata:</code></pre></div></section>
+  <section id="wrapup"><h2>Resumo e Próximos Passos</h2>
+    <div class="key-takeaways"><ul><li><strong>Ordem importa:</strong> Coloque instruções estáveis (instalar dependências) antes das voláteis (copiar código) para maximizar cache de camadas.</li><li><strong>Multi-stage é obrigatório</strong> para produção. Imagens pequenas = deploy rápido, menos superfície de ataque.</li><li><strong>Docker Compose</strong> é essencial para ambientes multi-container. Use healthchecks para garantir ordem de inicialização.</li><li><strong>Segurança:</strong> USER node, .dockerignore, versões fixas de imagem, e nunca ferramentas de debug em produção.</li></ul></div>
+    <div class="next-lesson"><p style="margin-bottom:var(--space-xs);"><strong>Próxima lição:</strong> <a href="0019-cicd-review.html">Lição 0019 — CI/CD — Revisão de Pipelines</a></p><p style="margin-bottom:0;font-size:0.9rem;color:var(--text-muted);">GitHub Actions, pipeline stages, secrets management e estratégias de rollback.</p></div>
+    <div class="callout" style="margin-top:var(--space-lg);"><p><strong>💬 Dúvidas?</strong> Se algo não ficou claro, pergunte! O agente é seu professor.</p></div>
+  </section>
+  <footer><p><strong>Lição 0018</strong> — Docker — Revisão Completa</p><p>Atualizado em <time datetime="2026-06-11">11 de Junho de 2026</time></p></footer>
+</div>
+<script>
+(function() {
+  const questions = document.querySelectorAll('.quiz-question');
+  const scoreEl = document.getElementById('quiz-score');
+  const scoreCorrectEl = document.getElementById('score-correct');
+  const scoreTotalEl = document.getElementById('score-total');
+  const restartBtn = document.getElementById('btn-restart');
+
+  let answered = new Set();
+  let correctCount = 0;
+
+  function updateScore() {
+    const total = questions.length;
+    scoreCorrectEl.textContent = correctCount;
+    scoreTotalEl.textContent = total;
+
+    if (answered.size === total) {
+      scoreEl.classList.remove('hidden');
+      restartBtn.style.display = 'inline-block';
+    }
+  }
+
+  function handleOptionClick(btn, questionEl) {
+    if (btn.disabled) return;
+
+    const qId = questionEl.dataset.question;
+    if (answered.has(qId)) return;
+    answered.add(qId);
+
+    const isCorrect = btn.dataset.correct === 'true';
+    const allButtons = questionEl.querySelectorAll('.option-btn');
+    const explanation = questionEl.querySelector('.explanation');
+
+    // Disable all buttons for this question
+    allButtons.forEach(b => {
+      b.disabled = true;
+      const bCorrect = b.dataset.correct === 'true';
+      if (bCorrect) {
+        b.classList.add('correct');
+      } else if (b === btn && !isCorrect) {
+        b.classList.add('incorrect');
+      }
+    });
+
+    if (isCorrect) {
+      correctCount++;
+    }
+
+    // Show explanation
+    explanation.classList.add('visible');
+
+    updateScore();
+  }
+
+  function resetQuiz() {
+    answered.clear();
+    correctCount = 0;
+    scoreEl.classList.add('hidden');
+    restartBtn.style.display = 'none';
+
+    questions.forEach(q => {
+      const buttons = q.querySelectorAll('.option-btn');
+      const explanation = q.querySelector('.explanation');
+
+      buttons.forEach(b => {
+        b.disabled = false;
+        b.classList.remove('correct', 'incorrect');
+      });
+
+      explanation.classList.remove('visible');
+    });
+  }
+
+  // Attach listeners
+  questions.forEach(q => {
+    const buttons = q.querySelectorAll('.option-btn');
+    buttons.forEach(btn => {
+      btn.addEventListener('click', () => handleOptionClick(btn, q));
+    });
+  });
+
+  restartBtn.addEventListener('click', resetQuiz);
+
+  // Initialize score total
+  scoreTotalEl.textContent = questions.length;
+})();
+</script>
+</body>
+</html>

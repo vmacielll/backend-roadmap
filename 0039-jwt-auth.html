@@ -1,0 +1,1132 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lição 0039 — JWT — Estrutura, Claims, Refresh Tokens</title>
+<style>/* ============================================================
+     CSS Variables & Theme
+     ============================================================ */
+  :root {
+    --bg-body: #fafafa;
+    --bg-card: #ffffff;
+    --bg-code: #1e1e2e;
+    --bg-inline: #f3f4f6;
+    --bg-callout: #fff8e1;
+    --bg-callout-border: #ffcc02;
+    --bg-success: #e8f5e9;
+    --bg-success-border: #4caf50;
+    --bg-error: #ffebee;
+    --bg-error-border: #f44336;
+    --bg-table-header: #f5f5f5;
+    --bg-table-row-alt: #fafafa;
+
+    --text-primary: #1a1a2e;
+    --text-secondary: #4a4a6a;
+    --text-muted: #6b6b8a;
+    --text-code: #e0e0e0;
+    --text-link: #2563eb;
+    --text-link-hover: #1d4ed8;
+
+    --border-color: #e5e7eb;
+    --border-radius: 8px;
+    --border-radius-lg: 12px;
+
+    --font-body: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --font-mono: "SF Mono", "Fira Code", "Cascadia Code", "Consolas", "Monaco", monospace;
+
+    --shadow-sm: 0 1px 2px rgba(0,0,0,0.04);
+    --shadow-md: 0 4px 12px rgba(0,0,0,0.06);
+    --shadow-lg: 0 8px 24px rgba(0,0,0,0.08);
+
+    --space-xs: 0.5rem;
+    --space-sm: 0.75rem;
+    --space-md: 1.25rem;
+    --space-lg: 2rem;
+    --space-xl: 3rem;
+    --space-xxl: 4rem;
+
+    --transition: 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  /* ============================================================
+     Reset & Base
+     ============================================================ */
+  *, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    font-size: 16px;
+  }
+
+  body {
+    font-family: var(--font-body);
+    background: var(--bg-body);
+    color: var(--text-primary);
+    line-height: 1.7;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ============================================================
+     Layout
+     ============================================================ */
+  .container {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: var(--space-lg) var(--space-md);
+  }
+
+  /* ============================================================
+     Typography
+     ============================================================ */
+  h1, h2, h3, h4 {
+    font-weight: 700;
+    line-height: 1.3;
+    color: var(--text-primary);
+    margin-bottom: var(--space-sm);
+  }
+
+  h1 {
+    font-size: 2rem;
+    letter-spacing: -0.02em;
+    margin-bottom: var(--space-xs);
+  }
+
+  h2 {
+    font-size: 1.5rem;
+    margin-top: var(--space-xl);
+    padding-bottom: var(--space-xs);
+    border-bottom: 2px solid var(--border-color);
+  }
+
+  h3 {
+    font-size: 1.2rem;
+    margin-top: var(--space-lg);
+  }
+
+  h4 {
+    font-size: 1rem;
+    margin-top: var(--space-md);
+  }
+
+  p {
+    margin-bottom: var(--space-md);
+    color: var(--text-secondary);
+  }
+
+  a {
+    color: var(--text-link);
+    text-decoration: none;
+    border-bottom: 1px solid transparent;
+    transition: border-color var(--transition), color var(--transition);
+  }
+
+  a:hover {
+    color: var(--text-link-hover);
+    border-bottom-color: var(--text-link-hover);
+  }
+
+  ul, ol {
+    margin-bottom: var(--space-md);
+    padding-left: var(--space-lg);
+    color: var(--text-secondary);
+  }
+
+  li {
+    margin-bottom: var(--space-xs);
+  }
+
+  strong {
+    color: var(--text-primary);
+    font-weight: 600;
+  }
+
+  /* ============================================================
+     Header
+     ============================================================ */
+  .lesson-header {
+    background: var(--bg-card);
+    border-radius: var(--border-radius-lg);
+    padding: var(--space-xl);
+    margin-bottom: var(--space-xl);
+    box-shadow: var(--shadow-md);
+    border: 1px solid var(--border-color);
+  }
+
+  .lesson-meta {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+    margin-bottom: var(--space-sm);
+    flex-wrap: wrap;
+  }
+
+  .badge {
+    display: inline-block;
+    padding: 0.25rem 0.6rem;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    background: #1e1e2e;
+    color: #fff;
+  }
+
+  .badge--secondary {
+    background: #e0e7ff;
+    color: #3730a3;
+  }
+
+  .lesson-title {
+    font-size: 2.25rem;
+    margin-bottom: var(--space-md);
+  }
+
+  .lesson-summary {
+    background: #f8fafc;
+    border-left: 4px solid var(--text-link);
+    padding: var(--space-md);
+    border-radius: 0 var(--border-radius) var(--border-radius) 0;
+    margin-bottom: var(--space-md);
+  }
+
+  .lesson-summary ul {
+    margin-bottom: 0;
+    padding-left: var(--space-md);
+  }
+
+  .lesson-summary li {
+    margin-bottom: var(--space-xs);
+  }
+
+  .lesson-summary li:last-child {
+    margin-bottom: 0;
+  }
+
+  .lesson-context {
+    font-size: 0.9rem;
+    color: var(--text-muted);
+    margin-bottom: 0;
+  }
+
+  .lesson-context a {
+    color: var(--text-muted);
+    border-bottom: 1px solid var(--text-muted);
+  }
+
+  .lesson-context a:hover {
+    color: var(--text-link);
+    border-bottom-color: var(--text-link);
+  }
+
+  /* ============================================================
+     Sections
+     ============================================================ */
+  section {
+    margin-bottom: var(--space-xl);
+  }
+
+  /* ============================================================
+     Tables
+     ============================================================ */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: var(--space-lg);
+    font-size: 0.95rem;
+    background: var(--bg-card);
+    border-radius: var(--border-radius);
+    overflow: hidden;
+    box-shadow: var(--shadow-sm);
+    border: 1px solid var(--border-color);
+  }
+
+  thead {
+    background: var(--bg-table-header);
+  }
+
+  th {
+    text-align: left;
+    padding: var(--space-sm) var(--space-md);
+    font-weight: 600;
+    color: var(--text-primary);
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    border-bottom: 2px solid var(--border-color);
+  }
+
+  td {
+    padding: var(--space-sm) var(--space-md);
+    border-bottom: 1px solid var(--border-color);
+    color: var(--text-secondary);
+    vertical-align: top;
+  }
+
+  tbody tr:nth-child(even) {
+    background: var(--bg-table-row-alt);
+  }
+
+  tbody tr:last-child td {
+    border-bottom: none;
+  }
+
+  code {
+    font-family: var(--font-mono);
+    font-size: 0.9em;
+    background: var(--bg-inline);
+    padding: 0.15em 0.4em;
+    border-radius: 4px;
+    color: var(--text-primary);
+  }
+
+  /* ============================================================
+     Code Blocks
+     ============================================================ */
+  pre {
+    background: var(--bg-code);
+    color: var(--text-code);
+    padding: var(--space-md);
+    border-radius: var(--border-radius);
+    overflow-x: auto;
+    margin-bottom: var(--space-lg);
+    font-family: var(--font-mono);
+    font-size: 0.9rem;
+    line-height: 1.6;
+    box-shadow: var(--shadow-md);
+    position: relative;
+  }
+
+  pre code {
+    background: none;
+    padding: 0;
+    color: inherit;
+    font-size: inherit;
+  }
+
+  /* Syntax highlighting colors */
+  .token-keyword { color: #ff79c6; }
+  .token-function { color: #8be9fd; }
+  .token-string { color: #f1fa8c; }
+  .token-number { color: #bd93f9; }
+  .token-comment { color: #6272a4; font-style: italic; }
+  .token-operator { color: #ff79c6; }
+  .token-punctuation { color: #f8f8f2; }
+  .token-property { color: #50fa7b; }
+
+  /* ============================================================
+     Callouts
+     ============================================================ */
+  .callout {
+    background: var(--bg-callout);
+    border-left: 4px solid var(--bg-callout-border);
+    padding: var(--space-md);
+    border-radius: 0 var(--border-radius) var(--border-radius) 0;
+    margin-bottom: var(--space-lg);
+    font-size: 0.95rem;
+  }
+
+  .callout p:last-child {
+    margin-bottom: 0;
+  }
+
+  .callout strong {
+    color: #b28704;
+  }
+
+  /* ============================================================
+     Glossary / Funções JS
+     ============================================================ */
+  .glossary-box {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: var(--border-radius-lg);
+    padding: var(--space-md) var(--space-lg);
+    margin-bottom: var(--space-xl);
+  }
+  .glossary-box h4 {
+    margin-top: 0;
+    cursor: pointer;
+    user-select: none;
+  }
+  .glossary-box h4::after {
+    content: ' ▾';
+    font-size: 0.85rem;
+    color: var(--text-muted);
+  }
+  .glossary-box.collapsed h4::after {
+    content: ' ▸';
+  }
+  .glossary-content { display: block; }
+  .glossary-box.collapsed .glossary-content { display: none; }
+  .glossary-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; margin-bottom: 0; box-shadow: none; border: none; }
+  .glossary-table th { font-size: 0.78rem; padding: 0.4rem 0.6rem; }
+  .glossary-table td { padding: 0.35rem 0.6rem; vertical-align: top; }
+  .glossary-table code { font-size: 0.82rem; }
+  .func-sig { white-space: nowrap; }
+  .func-desc { min-width: 0; }
+
+  /* ============================================================
+     Growth Curve Visual (ASCII Art)
+     ============================================================ */
+  .growth-chart {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: var(--border-radius);
+    padding: var(--space-md);
+    margin-bottom: var(--space-lg);
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    line-height: 1.5;
+    overflow-x: auto;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .growth-chart pre {
+    background: none;
+    color: var(--text-primary);
+    padding: 0;
+    margin: 0;
+    box-shadow: none;
+    font-size: 0.85rem;
+  }
+
+  .growth-label {
+    display: inline-block;
+    width: 80px;
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+
+  .growth-bar {
+    display: inline-block;
+    height: 14px;
+    border-radius: 2px;
+    margin-right: 8px;
+    vertical-align: middle;
+  }
+
+  .bar-1 { background: #4caf50; width: 20px; }
+  .bar-log { background: #2196f3; width: 60px; }
+  .bar-n { background: #ff9800; width: 120px; }
+  .bar-nlog { background: #ff5722; width: 200px; }
+  .bar-n2 { background: #f44336; width: 380px; }
+
+  /* ============================================================
+     Diagrams
+     ============================================================ */
+  .diagram {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: var(--border-radius);
+    padding: var(--space-md);
+    margin-bottom: var(--space-lg);
+    text-align: center;
+    font-family: var(--font-mono);
+    font-size: 0.9rem;
+    line-height: 1.8;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .diagram-box {
+    display: inline-block;
+    padding: 0.5rem 1rem;
+    border: 2px solid var(--text-link);
+    border-radius: var(--border-radius);
+    margin: 0.25rem;
+    background: #eff6ff;
+    color: var(--text-primary);
+    font-weight: 600;
+  }
+
+  .diagram-arrow {
+    color: var(--text-muted);
+    font-size: 1.2rem;
+    margin: 0 0.5rem;
+  }
+
+  /* ============================================================
+     Quiz
+     ============================================================ */
+  .quiz-container {
+    background: var(--bg-card);
+    border-radius: var(--border-radius-lg);
+    padding: var(--space-xl);
+    box-shadow: var(--shadow-md);
+    border: 1px solid var(--border-color);
+  }
+
+  .quiz-question {
+    margin-bottom: var(--space-xl);
+    padding-bottom: var(--space-lg);
+    border-bottom: 1px solid var(--border-color);
+  }
+
+  .quiz-question:last-child {
+    border-bottom: none;
+    margin-bottom: 0;
+    padding-bottom: 0;
+  }
+
+  .question-number {
+    display: inline-block;
+    background: var(--text-link);
+    color: #fff;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    text-align: center;
+    line-height: 28px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    margin-right: var(--space-xs);
+  }
+
+  .question-text {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: var(--space-md);
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-xs);
+  }
+
+  .question-text pre {
+    margin-top: var(--space-sm);
+    margin-bottom: 0;
+  }
+
+  .options {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+    margin-bottom: var(--space-md);
+  }
+
+  .option-btn {
+    text-align: left;
+    padding: var(--space-sm) var(--space-md);
+    border: 2px solid var(--border-color);
+    border-radius: var(--border-radius);
+    background: var(--bg-card);
+    cursor: pointer;
+    font-family: var(--font-body);
+    font-size: 1rem;
+    color: var(--text-secondary);
+    transition: all var(--transition);
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+  }
+
+  .option-btn:hover:not(:disabled) {
+    border-color: var(--text-link);
+    background: #eff6ff;
+    transform: translateX(4px);
+  }
+
+  .option-btn:disabled {
+    cursor: default;
+    opacity: 0.9;
+  }
+
+  .option-btn.correct {
+    border-color: var(--bg-success-border);
+    background: var(--bg-success);
+    color: #1b5e20;
+  }
+
+  .option-btn.incorrect {
+    border-color: var(--bg-error-border);
+    background: var(--bg-error);
+    color: #b71c1c;
+  }
+
+  .option-letter {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    border: 2px solid var(--border-color);
+    font-weight: 700;
+    font-size: 0.85rem;
+    flex-shrink: 0;
+    color: var(--text-muted);
+  }
+
+  .option-btn.correct .option-letter {
+    border-color: var(--bg-success-border);
+    color: var(--bg-success-border);
+  }
+
+  .option-btn.incorrect .option-letter {
+    border-color: var(--bg-error-border);
+    color: var(--bg-error-border);
+  }
+
+  .explanation {
+    display: none;
+    background: #f0f9ff;
+    border-left: 4px solid var(--text-link);
+    padding: var(--space-md);
+    border-radius: 0 var(--border-radius) var(--border-radius) 0;
+    font-size: 0.95rem;
+    color: var(--text-secondary);
+    margin-top: var(--space-sm);
+    animation: fadeIn 0.3s ease;
+  }
+
+  .explanation.visible {
+    display: block;
+  }
+
+  .explanation strong {
+    color: var(--text-primary);
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .quiz-score {
+    text-align: center;
+    font-size: 1.2rem;
+    font-weight: 700;
+    padding: var(--space-md);
+    background: var(--bg-table-header);
+    border-radius: var(--border-radius);
+    margin-bottom: var(--space-md);
+  }
+
+  .quiz-score.hidden {
+    display: none;
+  }
+
+  .quiz-controls {
+    text-align: center;
+  }
+
+  .btn {
+    display: inline-block;
+    padding: var(--space-sm) var(--space-lg);
+    border-radius: var(--border-radius);
+    font-family: var(--font-body);
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    border: 2px solid transparent;
+    transition: all var(--transition);
+  }
+
+  .btn-primary {
+    background: var(--text-link);
+    color: #fff;
+    border-color: var(--text-link);
+  }
+
+  .btn-primary:hover {
+    background: var(--text-link-hover);
+    border-color: var(--text-link-hover);
+    transform: translateY(-1px);
+    box-shadow: var(--shadow-md);
+  }
+
+  .btn-primary:active {
+    transform: translateY(0);
+  }
+
+  /* ============================================================
+     Exercise
+     ============================================================ */
+  .exercise-step {
+    background: var(--bg-card);
+    border-radius: var(--border-radius);
+    padding: var(--space-md);
+    margin-bottom: var(--space-md);
+    border: 1px solid var(--border-color);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .exercise-step h4 {
+    margin-top: 0;
+    margin-bottom: var(--space-sm);
+    color: var(--text-link);
+  }
+
+  .try-it {
+    background: #f0fdf4;
+    border: 2px dashed #22c55e;
+    border-radius: var(--border-radius);
+    padding: var(--space-md);
+    margin-top: var(--space-lg);
+  }
+
+  .try-it h4 {
+    margin-top: 0;
+    color: #15803d;
+  }
+
+  .try-it p {
+    margin-bottom: var(--space-sm);
+  }
+
+  /* ============================================================
+     Wrap-up & Footer
+     ============================================================ */
+  .key-takeaways {
+    background: var(--bg-card);
+    border-radius: var(--border-radius-lg);
+    padding: var(--space-lg);
+    box-shadow: var(--shadow-sm);
+    border: 1px solid var(--border-color);
+  }
+
+  .key-takeaways ul {
+    margin-bottom: 0;
+  }
+
+  .next-lesson {
+    background: #eff6ff;
+    border-radius: var(--border-radius);
+    padding: var(--space-md);
+    margin-top: var(--space-lg);
+    text-align: center;
+  }
+
+  .next-lesson a {
+    font-weight: 600;
+  }
+
+  footer {
+    margin-top: var(--space-xxl);
+    padding-top: var(--space-lg);
+    border-top: 2px solid var(--border-color);
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 0.9rem;
+  }
+
+  footer a {
+    color: var(--text-muted);
+  }
+
+  /* ============================================================
+     Print Styles
+     ============================================================ */
+  @media print {
+    body {
+      background: #fff;
+      font-size: 12pt;
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 100%;
+      padding: 0;
+    }
+
+    .lesson-header,
+    .quiz-container,
+    .key-takeaways,
+    .exercise-step,
+    .diagram,
+    .growth-chart,
+    .callout {
+      box-shadow: none;
+      border: 1px solid #ccc;
+    }
+
+    pre {
+      background: #f5f5f5;
+      color: #000;
+      box-shadow: none;
+      border: 1px solid #ddd;
+      white-space: pre-wrap;
+      word-wrap: break-word;
+    }
+
+    .option-btn {
+      border: 1px solid #ccc;
+      background: #fff;
+    }
+
+    .explanation {
+      display: block !important;
+      border: 1px solid #ccc;
+      background: #f9f9f9;
+    }
+
+    .btn,
+    .quiz-controls {
+      display: none;
+    }
+
+    h2 {
+      page-break-after: avoid;
+    }
+
+    .quiz-question {
+      page-break-inside: avoid;
+    }
+
+    a {
+      color: #000;
+      text-decoration: underline;
+    }
+
+    a[href]::after {
+      content: " (" attr(href) ")";
+      font-size: 0.8em;
+      color: #666;
+    }
+  }
+
+  /* ============================================================
+     Responsive
+     ============================================================ */
+  @media (max-width: 640px) {
+    .lesson-title {
+      font-size: 1.6rem;
+    }
+
+    h2 {
+      font-size: 1.25rem;
+    }
+
+    .container {
+      padding: var(--space-md);
+    }
+
+    .lesson-header {
+      padding: var(--space-lg);
+    }
+
+    .bar-n2 {
+      width: 200px;
+    }
+
+    .bar-nlog {
+      width: 120px;
+    }
+
+    .bar-n {
+      width: 80px;
+    }
+  }</style>
+</head>
+<body>
+<div class="container">
+  <header class="lesson-header">
+    <div class="lesson-meta"><span class="badge ">Lição 0039</span><span class="badge badge--secondary">~1 hora</span><span class="badge badge--secondary">Fase 5: Auth</span></div>
+    <h1 class="lesson-title">JWT — Estrutura, Claims, Refresh Tokens — Header.payload.signature, Standard Claims, Access + Refresh Token Pattern</h1>
+    <div class="lesson-summary"><ul><li><strong>Estrutura JWT:</strong> Header (algoritmo + tipo), Payload (claims), Signature (verificação de integridade).</li><li><strong>Standard Claims:</strong> iss, sub, exp, iat, nbf, aud — entenda cada um.</li><li><strong>Access + Refresh Token Pattern:</strong> Access token curto (15min), refresh token longo (7d).</li><li><strong>Refresh Rotation:</strong> Novo refresh token a cada uso — invalida o anterior.</li><li><strong>Blacklisting:</strong> Revogação de tokens antes do expiration via Redis ou allowlist.</li></ul></div>
+    <p class="lesson-context">Esta lição faz parte da Fase 5: Auth. Pré-requisito: Lição 0038 (Rate Limiting).</p>
+  </header>
+  <div class="glossary-box" id="glossary"><h4 onclick="document.getElementById('glossary').classList.toggle('collapsed')">📖 Glossário</h4><div class="glossary-content"><p style="margin-bottom:0.5rem;font-size:0.9rem;color:var(--text-muted);">Clique no título para expandir/recolher.</p><table class="glossary-table"><thead><tr><th>Termo</th><th>Significado</th></tr></thead><tbody><tr><td class="func-sig"><code>JWT (JSON Web Token)</code></td><td class="func-desc">Token compacto e auto-contido usado para transmitir informações entre partes como um objeto JSON assinado digitalmente.</td></tr><tr><td class="func-sig"><code>Header</code></td><td class="func-desc">Parte do JWT que contém o tipo do token (JWT) e o algoritmo de assinatura (HS256, RS256).</td></tr><tr><td class="func-sig"><code>Payload (Claims)</code></td><td class="func-desc">Corpo do JWT contendo as claims (declarações) sobre a entidade e metadados.</td></tr><tr><td class="func-sig"><code>Signature</code></td><td class="func-desc">Hash do header + payload usando uma chave secreta (HMAC) ou par de chaves (RSA/ECDSA).</td></tr><tr><td class="func-sig"><code>Access Token</code></td><td class="func-desc">Token de curta duração (15-30min) usado para autorizar requisições à API.</td></tr><tr><td class="func-sig"><code>Refresh Token</code></td><td class="func-desc">Token de longa duração (7-30 dias) usado para obter novos access tokens.</td></tr><tr><td class="func-sig"><code>Blacklist</code></td><td class="func-desc">Lista de tokens revogados antes da expiração, normalmente armazenada em Redis.</td></tr></tbody></table></div></div>
+  <section id="sec1"><h2>1. Estrutura do JWT — Header, Payload, Signature</h2><p>Um JWT é composto por três partes codificadas em Base64URL separadas por pontos:</p>
+<pre><code>// Estrutura: header.payload.signature
+// Exemplo token:
+// eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.
+// eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gRG9lIiwiaWF0IjoxNTE2MjM5MDIyfQ.
+// SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c
+
+// Decodificando (qualquer um pode ler o payload — NÃO coloque dados sensíveis!)
+const tokenParts = token.split('.');
+const header = JSON.parse(Buffer.from(tokenParts[0], 'base64url').toString());
+const payload = JSON.parse(Buffer.from(tokenParts[1], 'base64url').toString());
+
+// Header típico:
+// { "alg": "HS256", "typ": "JWT" }
+
+// Payload com claims padrão:
+// {
+//   "sub": "user_123",         // subject — ID do usuário
+//   "iss": "meusite.com",      // issuer — quem emitiu
+//   "aud": "api.meusite.com",  // audience — para quem é
+//   "exp": 1700000000,         // expiration time (Unix timestamp)
+//   "iat": 1699996400,         // issued at (Unix timestamp)
+//   "nbf": 1699996400          // not before — não aceitar antes desta data
+// }</code></pre>
+<p><strong>Assinatura:</strong> a única parte que não pode ser forjada sem a chave secreta.</p>
+<pre><code>// HMAC-SHA256 (HS256) — chave secreta simétrica
+// signature = HMACSHA256(base64url(header) + '.' + base64url(payload), secret)
+
+// RSA-SHA256 (RS256) — par de chaves assimétrico
+// signature = RSA(header + payload, privateKey)
+// verification = RSA(header + payload + signature, publicKey)</code></pre></section>
+<section id="sec2"><h2>2. JWT com jsonwebtoken — Sign & Verify</h2><p>Na prática, use a biblioteca <code>jsonwebtoken</code> que gerencia a codificação, decodificação e verificação.</p>
+<pre><code>const jwt = require('jsonwebtoken');
+const { v4: uuidv4 } = require('uuid');
+
+// Configuração
+const ACCESS_SECRET = process.env.JWT_ACCESS_SECRET || 'seu-segredo-aqui';
+const REFRESH_SECRET = process.env.JWT_REFRESH_SECRET || 'outro-segredo-aqui';
+const ACCESS_EXPIRY = '15m';
+const REFRESH_EXPIRY = '7d';
+
+// Criar access token
+function generateAccessToken(user) {
+  return jwt.sign(
+    {
+      sub: user.id,
+      role: user.role,
+      sessionId: uuidv4()  // único por sessão — permite revogação seletiva
+    },
+    ACCESS_SECRET,
+    { expiresIn: ACCESS_EXPIRY, issuer: 'meusite.com', audience: 'api.meusite.com' }
+  );
+}
+
+// Criar refresh token
+function generateRefreshToken(user) {
+  return jwt.sign(
+    { sub: user.id, tokenId: uuidv4() },
+    REFRESH_SECRET,
+    { expiresIn: REFRESH_EXPIRY, issuer: 'meusite.com' }
+  );
+}
+
+// Middleware de autenticação
+function authenticateToken(req, res, next) {
+  const authHeader = req.headers['authorization'];
+  const token = authHeader && authHeader.split(' ')[1]; // Bearer &lt;token&gt;
+
+  if (!token) return res.status(401).json({ error: 'Token não fornecido' });
+
+  try {
+    const decoded = jwt.verify(token, ACCESS_SECRET, {
+      issuer: 'meusite.com',
+      audience: 'api.meusite.com'
+    });
+    req.user = decoded;
+    next();
+  } catch (err) {
+    if (err.name === 'TokenExpiredError') {
+      return res.status(401).json({ error: 'Token expirado', code: 'TOKEN_EXPIRED' });
+    }
+    return res.status(403).json({ error: 'Token inválido' });
+  }
+}</code></pre></section>
+<section id="sec3"><h2>3. Refresh Token Rotation & Blacklisting</h2><p><strong>Refresh Token Rotation:</strong> cada vez que o cliente troca um refresh token por um novo access token, um novo refresh token é emitido e o anterior é invalidado. Isso limita a janela de exposição.</p>
+<pre><code>// Refresh token rotation com Redis
+const redis = require('ioredis');
+const client = new Redis();
+
+async function refreshTokens(refreshToken) {
+  try {
+    // 1. Verifica se o refresh token não foi revogado
+    const payload = jwt.verify(refreshToken, REFRESH_SECRET, { issuer: 'meusite.com' });
+
+    // 2. Verifica se o token ainda é válido (não foi rotacionado)
+    const storedTokenId = await client.get(`refresh:user:${payload.sub}`);
+    if (storedTokenId !== payload.tokenId) {
+      // Token antigo — pode ser sinal de roubo! Revoga todos os tokens do usuário
+      await client.del(`refresh:user:${payload.sub}`);
+      throw new Error('Refresh token already used — possible theft');
+    }
+
+    // 3. Gera novos tokens
+    const user = await User.findById(payload.sub);
+    const newAccessToken = generateAccessToken(user);
+    const newRefreshToken = generateRefreshToken(user);
+
+    // 4. Rotaciona: armazena novo tokenId, invalida anterior
+    const newPayload = jwt.decode(newRefreshToken);
+    await client.set(`refresh:user:${user.id}`, newPayload.tokenId, 'EX', 7 * 24 * 60 * 60);
+
+    return { accessToken: newAccessToken, refreshToken: newRefreshToken };
+  } catch (err) {
+    throw new Error('Refresh token inválido ou expirado');
+  }
+}
+
+// Blacklisting: revogar tokens manualmente (ex: logout, mudança de senha)
+async function revokeUserTokens(userId) {
+  await client.del(`refresh:user:${userId}`);
+}
+// Para revogar access tokens antes da expiração, mantenha uma allowlist no Redis
+async function isTokenAllowed(jti) {
+  return await client.exists(`token:allow:${jti}`);
+}</code></pre></section>
+  <section id="quiz"><h2>Quiz — Teste seus conhecimentos</h2>
+    <div class="quiz-container"><div id="quiz-content">
+    <div class="quiz-question" data-question="1">
+      <div class="question-text"><span class="question-number">1</span><span>Qual parte do JWT não pode ser decodificada sem a chave secreta?</span></div>
+      
+      <div class="options"><button class="option-btn" data-correct="false"><span class="option-letter">A</span><span>Header</span></button><button class="option-btn" data-correct="false"><span class="option-letter">B</span><span>Payload</span></button><button class="option-btn" data-correct="true"><span class="option-letter">C</span><span>Signature</span></button><button class="option-btn" data-correct="false"><span class="option-letter">D</span><span>Todas as partes são criptografadas</span></button></div>
+      <div class="explanation"><strong>C — Signature.</strong> Header e payload são apenas codificados em Base64URL (qualquer um pode ler). A assinatura é o que garante integridade — e só pode ser verificada com a chave.</div>
+    </div>
+    <div class="quiz-question" data-question="2">
+      <div class="question-text"><span class="question-number">2</span><span>Por que usar Refresh Token Rotation?</span></div>
+      
+      <div class="options"><button class="option-btn" data-correct="false"><span class="option-letter">A</span><span>Para reduzir o tamanho do access token</span></button><button class="option-btn" data-correct="true"><span class="option-letter">B</span><span>Para que cada uso do refresh token invalide o anterior, limitando exposição em caso de vazamento</span></button><button class="option-btn" data-correct="false"><span class="option-letter">C</span><span>Para evitar usar Redis</span></button><button class="option-btn" data-correct="false"><span class="option-letter">D</span><span>Para aumentar a validade do access token</span></button></div>
+      <div class="explanation"><strong>B.</strong> Rotation garante que um refresh token vazado só pode ser usado uma vez. Se o atacante usar o token antes do legítimo, o legítimo receberá erro ao tentar usar o token já rotacionado.</div>
+    </div>
+    <div class="quiz-question" data-question="3">
+      <div class="question-text"><span class="question-number">3</span><span>Qual claim JWT indica para quem o token foi emitido?</span></div>
+      
+      <div class="options"><button class="option-btn" data-correct="false"><span class="option-letter">A</span><span>sub (subject)</span></button><button class="option-btn" data-correct="false"><span class="option-letter">B</span><span>iss (issuer)</span></button><button class="option-btn" data-correct="true"><span class="option-letter">C</span><span>aud (audience)</span></button><button class="option-btn" data-correct="false"><span class="option-letter">D</span><span>exp (expiration)</span></button></div>
+      <div class="explanation"><strong>C — aud (audience).</strong> aud especifica o público-alvo do token. O servidor deve verificar se o valor de aud corresponde à sua aplicação.</div>
+    </div></div>
+      <div class="quiz-score hidden" id="quiz-score">Pontuação: <span id="score-correct">0</span> / <span id="score-total">3</span> corretas</div>
+      <div class="quiz-controls"><button class="btn btn-primary" id="btn-restart" style="display:none;">Reiniciar Quiz</button></div>
+    </div>
+  </section>
+  <section id="exercise"><h2>Exercício Prático — Sistema de Login com JWT + Refresh Rotation</h2><p>Implemente login, verificação de token e refresh token rotation com Redis.</p><div class="exercise-step"><h4>Implementação Completa</h4><p>Crie as rotas de login, refresh e logout com rotation e blacklist.</p><pre><code>const jwt = require('jsonwebtoken');
+const Redis = require('ioredis');
+const redis = new Redis();
+const router = require('express').Router();
+
+const ACCESS_SECRET = process.env.JWT_ACCESS_SECRET;
+const REFRESH_SECRET = process.env.JWT_REFRESH_SECRET;
+
+// POST /auth/login
+router.post('/login', async (req, res) => {
+  const { email, password } = req.body;
+  const user = await authenticate(email, password);
+  if (!user) return res.status(401).json({ error: 'Credenciais inválidas' });
+
+  const accessToken = jwt.sign({ sub: user.id, role: user.role }, ACCESS_SECRET, { expiresIn: '15m' });
+  const refreshPayload = { sub: user.id, tokenId: uuidv4() };
+  const refreshToken = jwt.sign(refreshPayload, REFRESH_SECRET, { expiresIn: '7d' });
+
+  await redis.set(`refresh:${user.id}`, refreshPayload.tokenId, 'EX', 7 * 86400);
+  res.json({ accessToken, refreshToken });
+});
+
+// POST /auth/refresh
+router.post('/refresh', async (req, res) => {
+  const { refreshToken } = req.body;
+  try {
+    const payload = jwt.verify(refreshToken, REFRESH_SECRET);
+    const stored = await redis.get(`refresh:${payload.sub}`);
+    if (stored !== payload.tokenId) {
+      await redis.del(`refresh:${payload.sub}`);
+      return res.status(401).json({ error: 'Token already used' });
+    }
+    const user = await User.findById(payload.sub);
+    const newAccessToken = jwt.sign({ sub: user.id, role: user.role }, ACCESS_SECRET, { expiresIn: '15m' });
+    const newRefreshPayload = { sub: user.id, tokenId: uuidv4() };
+    const newRefreshToken = jwt.sign(newRefreshPayload, REFRESH_SECRET, { expiresIn: '7d' });
+    await redis.set(`refresh:${user.id}`, newRefreshPayload.tokenId, 'EX', 7 * 86400);
+    res.json({ accessToken: newAccessToken, refreshToken: newRefreshToken });
+  } catch {
+    res.status(401).json({ error: 'Refresh token inválido' });
+  }
+});
+
+// POST /auth/logout
+router.post('/logout', async (req, res) => {
+  const authHeader = req.headers.authorization;
+  const token = authHeader?.split(' ')[1];
+  if (token) {
+    const payload = jwt.decode(token);
+    if (payload?.sub) await redis.del(`refresh:${payload.sub}`);
+  }
+  res.json({ message: 'Logout realizado' });
+});</code></pre></div></section>
+  <section id="wrapup"><h2>Resumo e Próximos Passos</h2>
+    <div class="key-takeaways"><ul><li><strong>JWT é auto-contido</strong> — não precisa de consulta ao banco para verificar. Mas também não pode ser revogado facilmente (use blacklist).</li><li><strong>Access tokens curtos (15min)</strong> + refresh tokens longos (7d) com rotation é o padrão ouro.</li><li><strong>Nunca coloque dados sensíveis no payload</strong> — ele é apenas codificado, não criptografado.</li><li><strong>Refresh rotation</strong> detecta uso indevido: se um token já rotacionado for usado, invalide todos os tokens do usuário.</li></ul></div>
+    <div class="next-lesson"><p style="margin-bottom:var(--space-xs);"><strong>Próxima lição:</strong> <a href="0040-oauth2.html">Lição 0040 — OAuth 2.0 — Authorization Code & PKCE</a></p><p style="margin-bottom:0;font-size:0.9rem;color:var(--text-muted);">Fluxo authorization code, PKCE para SPAs, scopes e token introspection.</p></div>
+    <div class="callout" style="margin-top:var(--space-lg);"><p><strong>💬 Dúvidas?</strong> Se algo não ficou claro, pergunte! O agente é seu professor.</p></div>
+  </section>
+  <footer><p><strong>Lição 0039</strong> — JWT — Estrutura, Claims, Refresh Tokens</p><p>Atualizado em <time datetime="2026-06-11">11 de Junho de 2026</time></p></footer>
+</div>
+<script>
+(function() {
+  const questions = document.querySelectorAll('.quiz-question');
+  const scoreEl = document.getElementById('quiz-score');
+  const scoreCorrectEl = document.getElementById('score-correct');
+  const scoreTotalEl = document.getElementById('score-total');
+  const restartBtn = document.getElementById('btn-restart');
+
+  let answered = new Set();
+  let correctCount = 0;
+
+  function updateScore() {
+    const total = questions.length;
+    scoreCorrectEl.textContent = correctCount;
+    scoreTotalEl.textContent = total;
+
+    if (answered.size === total) {
+      scoreEl.classList.remove('hidden');
+      restartBtn.style.display = 'inline-block';
+    }
+  }
+
+  function handleOptionClick(btn, questionEl) {
+    if (btn.disabled) return;
+
+    const qId = questionEl.dataset.question;
+    if (answered.has(qId)) return;
+    answered.add(qId);
+
+    const isCorrect = btn.dataset.correct === 'true';
+    const allButtons = questionEl.querySelectorAll('.option-btn');
+    const explanation = questionEl.querySelector('.explanation');
+
+    // Disable all buttons for this question
+    allButtons.forEach(b => {
+      b.disabled = true;
+      const bCorrect = b.dataset.correct === 'true';
+      if (bCorrect) {
+        b.classList.add('correct');
+      } else if (b === btn && !isCorrect) {
+        b.classList.add('incorrect');
+      }
+    });
+
+    if (isCorrect) {
+      correctCount++;
+    }
+
+    // Show explanation
+    explanation.classList.add('visible');
+
+    updateScore();
+  }
+
+  function resetQuiz() {
+    answered.clear();
+    correctCount = 0;
+    scoreEl.classList.add('hidden');
+    restartBtn.style.display = 'none';
+
+    questions.forEach(q => {
+      const buttons = q.querySelectorAll('.option-btn');
+      const explanation = q.querySelector('.explanation');
+
+      buttons.forEach(b => {
+        b.disabled = false;
+        b.classList.remove('correct', 'incorrect');
+      });
+
+      explanation.classList.remove('visible');
+    });
+  }
+
+  // Attach listeners
+  questions.forEach(q => {
+    const buttons = q.querySelectorAll('.option-btn');
+    buttons.forEach(btn => {
+      btn.addEventListener('click', () => handleOptionClick(btn, q));
+    });
+  });
+
+  restartBtn.addEventListener('click', resetQuiz);
+
+  // Initialize score total
+  scoreTotalEl.textContent = questions.length;
+})();
+</script>
+</body>
+</html>

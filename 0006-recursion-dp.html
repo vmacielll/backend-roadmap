@@ -1,0 +1,1177 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lição 0006 — Recursão & Programação Dinâmica</title>
+<style>/* ============================================================
+     CSS Variables & Theme
+     ============================================================ */
+  :root {
+    --bg-body: #fafafa;
+    --bg-card: #ffffff;
+    --bg-code: #1e1e2e;
+    --bg-inline: #f3f4f6;
+    --bg-callout: #fff8e1;
+    --bg-callout-border: #ffcc02;
+    --bg-success: #e8f5e9;
+    --bg-success-border: #4caf50;
+    --bg-error: #ffebee;
+    --bg-error-border: #f44336;
+    --bg-table-header: #f5f5f5;
+    --bg-table-row-alt: #fafafa;
+
+    --text-primary: #1a1a2e;
+    --text-secondary: #4a4a6a;
+    --text-muted: #6b6b8a;
+    --text-code: #e0e0e0;
+    --text-link: #2563eb;
+    --text-link-hover: #1d4ed8;
+
+    --border-color: #e5e7eb;
+    --border-radius: 8px;
+    --border-radius-lg: 12px;
+
+    --font-body: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --font-mono: "SF Mono", "Fira Code", "Cascadia Code", "Consolas", "Monaco", monospace;
+
+    --shadow-sm: 0 1px 2px rgba(0,0,0,0.04);
+    --shadow-md: 0 4px 12px rgba(0,0,0,0.06);
+    --shadow-lg: 0 8px 24px rgba(0,0,0,0.08);
+
+    --space-xs: 0.5rem;
+    --space-sm: 0.75rem;
+    --space-md: 1.25rem;
+    --space-lg: 2rem;
+    --space-xl: 3rem;
+    --space-xxl: 4rem;
+
+    --transition: 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  /* ============================================================
+     Reset & Base
+     ============================================================ */
+  *, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    font-size: 16px;
+  }
+
+  body {
+    font-family: var(--font-body);
+    background: var(--bg-body);
+    color: var(--text-primary);
+    line-height: 1.7;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ============================================================
+     Layout
+     ============================================================ */
+  .container {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: var(--space-lg) var(--space-md);
+  }
+
+  /* ============================================================
+     Typography
+     ============================================================ */
+  h1, h2, h3, h4 {
+    font-weight: 700;
+    line-height: 1.3;
+    color: var(--text-primary);
+    margin-bottom: var(--space-sm);
+  }
+
+  h1 {
+    font-size: 2rem;
+    letter-spacing: -0.02em;
+    margin-bottom: var(--space-xs);
+  }
+
+  h2 {
+    font-size: 1.5rem;
+    margin-top: var(--space-xl);
+    padding-bottom: var(--space-xs);
+    border-bottom: 2px solid var(--border-color);
+  }
+
+  h3 {
+    font-size: 1.2rem;
+    margin-top: var(--space-lg);
+  }
+
+  h4 {
+    font-size: 1rem;
+    margin-top: var(--space-md);
+  }
+
+  p {
+    margin-bottom: var(--space-md);
+    color: var(--text-secondary);
+  }
+
+  a {
+    color: var(--text-link);
+    text-decoration: none;
+    border-bottom: 1px solid transparent;
+    transition: border-color var(--transition), color var(--transition);
+  }
+
+  a:hover {
+    color: var(--text-link-hover);
+    border-bottom-color: var(--text-link-hover);
+  }
+
+  ul, ol {
+    margin-bottom: var(--space-md);
+    padding-left: var(--space-lg);
+    color: var(--text-secondary);
+  }
+
+  li {
+    margin-bottom: var(--space-xs);
+  }
+
+  strong {
+    color: var(--text-primary);
+    font-weight: 600;
+  }
+
+  /* ============================================================
+     Header
+     ============================================================ */
+  .lesson-header {
+    background: var(--bg-card);
+    border-radius: var(--border-radius-lg);
+    padding: var(--space-xl);
+    margin-bottom: var(--space-xl);
+    box-shadow: var(--shadow-md);
+    border: 1px solid var(--border-color);
+  }
+
+  .lesson-meta {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+    margin-bottom: var(--space-sm);
+    flex-wrap: wrap;
+  }
+
+  .badge {
+    display: inline-block;
+    padding: 0.25rem 0.6rem;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    background: #1e1e2e;
+    color: #fff;
+  }
+
+  .badge--secondary {
+    background: #e0e7ff;
+    color: #3730a3;
+  }
+
+  .lesson-title {
+    font-size: 2.25rem;
+    margin-bottom: var(--space-md);
+  }
+
+  .lesson-summary {
+    background: #f8fafc;
+    border-left: 4px solid var(--text-link);
+    padding: var(--space-md);
+    border-radius: 0 var(--border-radius) var(--border-radius) 0;
+    margin-bottom: var(--space-md);
+  }
+
+  .lesson-summary ul {
+    margin-bottom: 0;
+    padding-left: var(--space-md);
+  }
+
+  .lesson-summary li {
+    margin-bottom: var(--space-xs);
+  }
+
+  .lesson-summary li:last-child {
+    margin-bottom: 0;
+  }
+
+  .lesson-context {
+    font-size: 0.9rem;
+    color: var(--text-muted);
+    margin-bottom: 0;
+  }
+
+  .lesson-context a {
+    color: var(--text-muted);
+    border-bottom: 1px solid var(--text-muted);
+  }
+
+  .lesson-context a:hover {
+    color: var(--text-link);
+    border-bottom-color: var(--text-link);
+  }
+
+  /* ============================================================
+     Sections
+     ============================================================ */
+  section {
+    margin-bottom: var(--space-xl);
+  }
+
+  /* ============================================================
+     Tables
+     ============================================================ */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: var(--space-lg);
+    font-size: 0.95rem;
+    background: var(--bg-card);
+    border-radius: var(--border-radius);
+    overflow: hidden;
+    box-shadow: var(--shadow-sm);
+    border: 1px solid var(--border-color);
+  }
+
+  thead {
+    background: var(--bg-table-header);
+  }
+
+  th {
+    text-align: left;
+    padding: var(--space-sm) var(--space-md);
+    font-weight: 600;
+    color: var(--text-primary);
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    border-bottom: 2px solid var(--border-color);
+  }
+
+  td {
+    padding: var(--space-sm) var(--space-md);
+    border-bottom: 1px solid var(--border-color);
+    color: var(--text-secondary);
+    vertical-align: top;
+  }
+
+  tbody tr:nth-child(even) {
+    background: var(--bg-table-row-alt);
+  }
+
+  tbody tr:last-child td {
+    border-bottom: none;
+  }
+
+  code {
+    font-family: var(--font-mono);
+    font-size: 0.9em;
+    background: var(--bg-inline);
+    padding: 0.15em 0.4em;
+    border-radius: 4px;
+    color: var(--text-primary);
+  }
+
+  /* ============================================================
+     Code Blocks
+     ============================================================ */
+  pre {
+    background: var(--bg-code);
+    color: var(--text-code);
+    padding: var(--space-md);
+    border-radius: var(--border-radius);
+    overflow-x: auto;
+    margin-bottom: var(--space-lg);
+    font-family: var(--font-mono);
+    font-size: 0.9rem;
+    line-height: 1.6;
+    box-shadow: var(--shadow-md);
+    position: relative;
+  }
+
+  pre code {
+    background: none;
+    padding: 0;
+    color: inherit;
+    font-size: inherit;
+  }
+
+  /* Syntax highlighting colors */
+  .token-keyword { color: #ff79c6; }
+  .token-function { color: #8be9fd; }
+  .token-string { color: #f1fa8c; }
+  .token-number { color: #bd93f9; }
+  .token-comment { color: #6272a4; font-style: italic; }
+  .token-operator { color: #ff79c6; }
+  .token-punctuation { color: #f8f8f2; }
+  .token-property { color: #50fa7b; }
+
+  /* ============================================================
+     Callouts
+     ============================================================ */
+  .callout {
+    background: var(--bg-callout);
+    border-left: 4px solid var(--bg-callout-border);
+    padding: var(--space-md);
+    border-radius: 0 var(--border-radius) var(--border-radius) 0;
+    margin-bottom: var(--space-lg);
+    font-size: 0.95rem;
+  }
+
+  .callout p:last-child {
+    margin-bottom: 0;
+  }
+
+  .callout strong {
+    color: #b28704;
+  }
+
+  /* ============================================================
+     Glossary / Funções JS
+     ============================================================ */
+  .glossary-box {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: var(--border-radius-lg);
+    padding: var(--space-md) var(--space-lg);
+    margin-bottom: var(--space-xl);
+  }
+  .glossary-box h4 {
+    margin-top: 0;
+    cursor: pointer;
+    user-select: none;
+  }
+  .glossary-box h4::after {
+    content: ' ▾';
+    font-size: 0.85rem;
+    color: var(--text-muted);
+  }
+  .glossary-box.collapsed h4::after {
+    content: ' ▸';
+  }
+  .glossary-content { display: block; }
+  .glossary-box.collapsed .glossary-content { display: none; }
+  .glossary-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; margin-bottom: 0; box-shadow: none; border: none; }
+  .glossary-table th { font-size: 0.78rem; padding: 0.4rem 0.6rem; }
+  .glossary-table td { padding: 0.35rem 0.6rem; vertical-align: top; }
+  .glossary-table code { font-size: 0.82rem; }
+  .func-sig { white-space: nowrap; }
+  .func-desc { min-width: 0; }
+
+  /* ============================================================
+     Growth Curve Visual (ASCII Art)
+     ============================================================ */
+  .growth-chart {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: var(--border-radius);
+    padding: var(--space-md);
+    margin-bottom: var(--space-lg);
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    line-height: 1.5;
+    overflow-x: auto;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .growth-chart pre {
+    background: none;
+    color: var(--text-primary);
+    padding: 0;
+    margin: 0;
+    box-shadow: none;
+    font-size: 0.85rem;
+  }
+
+  .growth-label {
+    display: inline-block;
+    width: 80px;
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+
+  .growth-bar {
+    display: inline-block;
+    height: 14px;
+    border-radius: 2px;
+    margin-right: 8px;
+    vertical-align: middle;
+  }
+
+  .bar-1 { background: #4caf50; width: 20px; }
+  .bar-log { background: #2196f3; width: 60px; }
+  .bar-n { background: #ff9800; width: 120px; }
+  .bar-nlog { background: #ff5722; width: 200px; }
+  .bar-n2 { background: #f44336; width: 380px; }
+
+  /* ============================================================
+     Diagrams
+     ============================================================ */
+  .diagram {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: var(--border-radius);
+    padding: var(--space-md);
+    margin-bottom: var(--space-lg);
+    text-align: center;
+    font-family: var(--font-mono);
+    font-size: 0.9rem;
+    line-height: 1.8;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .diagram-box {
+    display: inline-block;
+    padding: 0.5rem 1rem;
+    border: 2px solid var(--text-link);
+    border-radius: var(--border-radius);
+    margin: 0.25rem;
+    background: #eff6ff;
+    color: var(--text-primary);
+    font-weight: 600;
+  }
+
+  .diagram-arrow {
+    color: var(--text-muted);
+    font-size: 1.2rem;
+    margin: 0 0.5rem;
+  }
+
+  /* ============================================================
+     Quiz
+     ============================================================ */
+  .quiz-container {
+    background: var(--bg-card);
+    border-radius: var(--border-radius-lg);
+    padding: var(--space-xl);
+    box-shadow: var(--shadow-md);
+    border: 1px solid var(--border-color);
+  }
+
+  .quiz-question {
+    margin-bottom: var(--space-xl);
+    padding-bottom: var(--space-lg);
+    border-bottom: 1px solid var(--border-color);
+  }
+
+  .quiz-question:last-child {
+    border-bottom: none;
+    margin-bottom: 0;
+    padding-bottom: 0;
+  }
+
+  .question-number {
+    display: inline-block;
+    background: var(--text-link);
+    color: #fff;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    text-align: center;
+    line-height: 28px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    margin-right: var(--space-xs);
+  }
+
+  .question-text {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: var(--space-md);
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-xs);
+  }
+
+  .question-text pre {
+    margin-top: var(--space-sm);
+    margin-bottom: 0;
+  }
+
+  .options {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+    margin-bottom: var(--space-md);
+  }
+
+  .option-btn {
+    text-align: left;
+    padding: var(--space-sm) var(--space-md);
+    border: 2px solid var(--border-color);
+    border-radius: var(--border-radius);
+    background: var(--bg-card);
+    cursor: pointer;
+    font-family: var(--font-body);
+    font-size: 1rem;
+    color: var(--text-secondary);
+    transition: all var(--transition);
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+  }
+
+  .option-btn:hover:not(:disabled) {
+    border-color: var(--text-link);
+    background: #eff6ff;
+    transform: translateX(4px);
+  }
+
+  .option-btn:disabled {
+    cursor: default;
+    opacity: 0.9;
+  }
+
+  .option-btn.correct {
+    border-color: var(--bg-success-border);
+    background: var(--bg-success);
+    color: #1b5e20;
+  }
+
+  .option-btn.incorrect {
+    border-color: var(--bg-error-border);
+    background: var(--bg-error);
+    color: #b71c1c;
+  }
+
+  .option-letter {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    border: 2px solid var(--border-color);
+    font-weight: 700;
+    font-size: 0.85rem;
+    flex-shrink: 0;
+    color: var(--text-muted);
+  }
+
+  .option-btn.correct .option-letter {
+    border-color: var(--bg-success-border);
+    color: var(--bg-success-border);
+  }
+
+  .option-btn.incorrect .option-letter {
+    border-color: var(--bg-error-border);
+    color: var(--bg-error-border);
+  }
+
+  .explanation {
+    display: none;
+    background: #f0f9ff;
+    border-left: 4px solid var(--text-link);
+    padding: var(--space-md);
+    border-radius: 0 var(--border-radius) var(--border-radius) 0;
+    font-size: 0.95rem;
+    color: var(--text-secondary);
+    margin-top: var(--space-sm);
+    animation: fadeIn 0.3s ease;
+  }
+
+  .explanation.visible {
+    display: block;
+  }
+
+  .explanation strong {
+    color: var(--text-primary);
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .quiz-score {
+    text-align: center;
+    font-size: 1.2rem;
+    font-weight: 700;
+    padding: var(--space-md);
+    background: var(--bg-table-header);
+    border-radius: var(--border-radius);
+    margin-bottom: var(--space-md);
+  }
+
+  .quiz-score.hidden {
+    display: none;
+  }
+
+  .quiz-controls {
+    text-align: center;
+  }
+
+  .btn {
+    display: inline-block;
+    padding: var(--space-sm) var(--space-lg);
+    border-radius: var(--border-radius);
+    font-family: var(--font-body);
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    border: 2px solid transparent;
+    transition: all var(--transition);
+  }
+
+  .btn-primary {
+    background: var(--text-link);
+    color: #fff;
+    border-color: var(--text-link);
+  }
+
+  .btn-primary:hover {
+    background: var(--text-link-hover);
+    border-color: var(--text-link-hover);
+    transform: translateY(-1px);
+    box-shadow: var(--shadow-md);
+  }
+
+  .btn-primary:active {
+    transform: translateY(0);
+  }
+
+  /* ============================================================
+     Exercise
+     ============================================================ */
+  .exercise-step {
+    background: var(--bg-card);
+    border-radius: var(--border-radius);
+    padding: var(--space-md);
+    margin-bottom: var(--space-md);
+    border: 1px solid var(--border-color);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .exercise-step h4 {
+    margin-top: 0;
+    margin-bottom: var(--space-sm);
+    color: var(--text-link);
+  }
+
+  .try-it {
+    background: #f0fdf4;
+    border: 2px dashed #22c55e;
+    border-radius: var(--border-radius);
+    padding: var(--space-md);
+    margin-top: var(--space-lg);
+  }
+
+  .try-it h4 {
+    margin-top: 0;
+    color: #15803d;
+  }
+
+  .try-it p {
+    margin-bottom: var(--space-sm);
+  }
+
+  /* ============================================================
+     Wrap-up & Footer
+     ============================================================ */
+  .key-takeaways {
+    background: var(--bg-card);
+    border-radius: var(--border-radius-lg);
+    padding: var(--space-lg);
+    box-shadow: var(--shadow-sm);
+    border: 1px solid var(--border-color);
+  }
+
+  .key-takeaways ul {
+    margin-bottom: 0;
+  }
+
+  .next-lesson {
+    background: #eff6ff;
+    border-radius: var(--border-radius);
+    padding: var(--space-md);
+    margin-top: var(--space-lg);
+    text-align: center;
+  }
+
+  .next-lesson a {
+    font-weight: 600;
+  }
+
+  footer {
+    margin-top: var(--space-xxl);
+    padding-top: var(--space-lg);
+    border-top: 2px solid var(--border-color);
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 0.9rem;
+  }
+
+  footer a {
+    color: var(--text-muted);
+  }
+
+  /* ============================================================
+     Print Styles
+     ============================================================ */
+  @media print {
+    body {
+      background: #fff;
+      font-size: 12pt;
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 100%;
+      padding: 0;
+    }
+
+    .lesson-header,
+    .quiz-container,
+    .key-takeaways,
+    .exercise-step,
+    .diagram,
+    .growth-chart,
+    .callout {
+      box-shadow: none;
+      border: 1px solid #ccc;
+    }
+
+    pre {
+      background: #f5f5f5;
+      color: #000;
+      box-shadow: none;
+      border: 1px solid #ddd;
+      white-space: pre-wrap;
+      word-wrap: break-word;
+    }
+
+    .option-btn {
+      border: 1px solid #ccc;
+      background: #fff;
+    }
+
+    .explanation {
+      display: block !important;
+      border: 1px solid #ccc;
+      background: #f9f9f9;
+    }
+
+    .btn,
+    .quiz-controls {
+      display: none;
+    }
+
+    h2 {
+      page-break-after: avoid;
+    }
+
+    .quiz-question {
+      page-break-inside: avoid;
+    }
+
+    a {
+      color: #000;
+      text-decoration: underline;
+    }
+
+    a[href]::after {
+      content: " (" attr(href) ")";
+      font-size: 0.8em;
+      color: #666;
+    }
+  }
+
+  /* ============================================================
+     Responsive
+     ============================================================ */
+  @media (max-width: 640px) {
+    .lesson-title {
+      font-size: 1.6rem;
+    }
+
+    h2 {
+      font-size: 1.25rem;
+    }
+
+    .container {
+      padding: var(--space-md);
+    }
+
+    .lesson-header {
+      padding: var(--space-lg);
+    }
+
+    .bar-n2 {
+      width: 200px;
+    }
+
+    .bar-nlog {
+      width: 120px;
+    }
+
+    .bar-n {
+      width: 80px;
+    }
+  }</style>
+</head>
+<body>
+<div class="container">
+  <header class="lesson-header">
+    <div class="lesson-meta">
+      <span class="badge ">Lição 0006</span>
+      <span class="badge badge--secondary">~1 hora</span>
+      <span class="badge badge--secondary">Fase 1: DSA</span>
+    </div>
+    <h1 class="lesson-title">Recursão & Programação Dinâmica — Memoização, Tabulação e Subproblemas</h1>
+    <div class="lesson-summary"><ul><li><strong>Recursão:</strong> Função que chama a si mesma com um subproblema menor.</li><li><strong>Memoização (Top-Down):</strong> Cache de resultados para evitar recomputação.</li><li><strong>Tabulação (Bottom-Up):</strong> Preenche uma tabela iterativamente a partir dos casos base.</li><li><strong>DP:</strong> Paradigma para problemas com subproblemas sobrepostos e subestrutura ótima.</li></ul></div>
+    <p class="lesson-context">
+      Esta lição faz parte da Fase 1: DSA do nosso
+      Backend Roadmap.
+      Pré-requisito: Lição 0005 (Graphs — DFS é recursivo).
+    </p>
+  </header>
+
+  
+  <div class="glossary-box" id="glossary">
+    <h4 onclick="document.getElementById('glossary').classList.toggle('collapsed')">📖 Glossário: funções e conceitos desta aula</h4>
+    <div class="glossary-content">
+      <p style="margin-bottom:0.5rem;font-size:0.9rem;color:var(--text-muted);">Clique no título para expandir/recolher.</p>
+      <table class="glossary-table"><thead><tr><th>Termo</th><th>O que faz / significa</th></tr></thead><tbody><tr><td class="func-sig"><code>Base case</code></td><td class="func-desc">Condição de parada da recursão. Sem ela, stack overflow.</td></tr>
+<tr><td class="func-sig"><code>Recursive case</code></td><td class="func-desc">Chamada recursiva com entrada reduzida.</td></tr>
+<tr><td class="func-sig"><code>Call stack</code></td><td class="func-desc">Pilha de chamadas. Cada recursão empilha um frame. Muito profunda → stack overflow.</td></tr>
+<tr><td class="func-sig"><code>Memoization</code></td><td class="func-desc">Top-down: armazena resultados em cache (Map/objeto) para não recalcular.</td></tr>
+<tr><td class="func-sig"><code>Tabulation</code></td><td class="func-desc">Bottom-up: constrói a solução iterativamente dos casos base ao objetivo.</td></tr>
+<tr><td class="func-sig"><code>Overlapping subproblems</code></td><td class="func-desc">O mesmo subproblema aparece várias vezes — DP resolve uma vez e reusa.</td></tr>
+<tr><td class="func-sig"><code>Optimal substructure</code></td><td class="func-desc">A solução ótima do problema contém soluções ótimas dos subproblemas.</td></tr></tbody></table>
+    </div>
+  </div>
+
+  <section id="sec1"><h2>1. Recursão — O básico</h2><p>Recursão é quando uma função chama a si mesma. Todo algoritmo recursivo precisa de:</p>
+<ol><li><strong>Caso base:</strong> condição que para a recursão.</li><li><strong>Caso recursivo:</strong> chama a si mesmo com um problema menor, caminhando em direção ao caso base.</li></ol>
+<pre><code>// Fatorial: n! = n * (n-1)!
+function factorial(n) {
+  if (n <= 1) return 1;             // caso base
+  return n * factorial(n - 1);      // caso recursivo
+}
+
+// Fibonacci ingênuo — O(2ⁿ) — péssimo!
+function fib(n) {
+  if (n <= 1) return n;
+  return fib(n - 1) + fib(n - 2);   // dois subproblemas, muita repetição
+}
+
+// Call stack visual para factorial(3):
+// factorial(3) → espera factorial(2)
+//   factorial(2) → espera factorial(1)
+//     factorial(1) → retorna 1 (base case!)
+//   factorial(2) → retorna 2 * 1 = 2
+// factorial(3) → retorna 3 * 2 = 6</code></pre>
+<div class="callout"><p><strong>⚠️</strong> Recursão profunda pode estourar a call stack (~10.000 frames no Node.js). Para problemas grandes, prefira iteração ou tail-call optimization (TCO).</p></div></section>
+<section id="sec2"><h2>2. Memoização (Top-Down DP)</h2><p>A memoização armazena os resultados de chamadas caras em um cache (Map/objeto). Quando a função é chamada novamente com os mesmos parâmetros, retorna o valor cacheado em vez de recalcular.</p>
+<pre><code>// Fibonacci com memoização: O(n) em vez de O(2ⁿ)
+function fibMemo(n, memo = new Map()) {
+  if (n <= 1) return n;
+  if (memo.has(n)) return memo.get(n); // cache hit!
+
+  const result = fibMemo(n - 1, memo) + fibMemo(n - 2, memo);
+  memo.set(n, result);
+  return result;
+}
+
+// Climbing Stairs: quantas formas de subir n degraus
+// se você pode subir 1 ou 2 degraus por vez?
+function climbStairs(n, memo = new Map()) {
+  if (n <= 2) return n; // 1 degrau = 1 forma, 2 degraus = 2 formas
+  if (memo.has(n)) return memo.get(n);
+
+  memo.set(n, climbStairs(n - 1, memo) + climbStairs(n - 2, memo));
+  return memo.get(n);
+}</code></pre></section>
+<section id="sec3"><h2>3. Tabulação (Bottom-Up DP)</h2><p>Enquanto memoização resolve "de cima pra baixo" (começa do problema maior), tabulação resolve "de baixo pra cima": preenche uma tabela iterativamente a partir dos casos base.</p>
+<pre><code>// Fibonacci com tabulação: O(n) tempo, O(1) espaço!
+function fibTab(n) {
+  if (n <= 1) return n;
+  let prev2 = 0, prev1 = 1;
+  for (let i = 2; i <= n; i++) {
+    const current = prev2 + prev1;
+    prev2 = prev1;
+    prev1 = current;
+  }
+  return prev1;
+}
+
+// Climbing Stairs com tabulação
+function climbStairsTab(n) {
+  if (n <= 2) return n;
+  const dp = [0, 1, 2]; // dp[i] = formas de subir i degraus
+  for (let i = 3; i <= n; i++) {
+    dp[i] = dp[i - 1] + dp[i - 2];
+  }
+  return dp[n];
+}
+
+// Problema da Mochila 0/1 (Knapsack)
+// Dados pesos[], valores[] e capacidade W, maximize o valor total
+function knapsack(weights, values, capacity) {
+  const n = weights.length;
+  // dp[i][w] = valor máximo com i primeiros itens e capacidade w
+  const dp = Array.from({ length: n + 1 }, () => Array(capacity + 1).fill(0));
+
+  for (let i = 1; i <= n; i++) {
+    for (let w = 0; w <= capacity; w++) {
+      if (weights[i - 1] <= w) {
+        // Podemos incluir o item i-1: max(incluir, não incluir)
+        dp[i][w] = Math.max(
+          values[i - 1] + dp[i - 1][w - weights[i - 1]], // inclui
+          dp[i - 1][w] // não inclui
+        );
+      } else {
+        dp[i][w] = dp[i - 1][w]; // item não cabe
+      }
+    }
+  }
+  return dp[n][capacity];
+}</code></pre></section>
+
+  <section id="quiz">
+    <h2>Quiz — Teste seus conhecimentos</h2>
+    <div class="quiz-container">
+      <div id="quiz-content">
+    <div class="quiz-question" data-question="1">
+      <div class="question-text">
+        <span class="question-number">1</span>
+        <span>O que acontece se uma função recursiva não tiver caso base?</span>
+      </div>
+      
+      <div class="options">
+    <button class="option-btn" data-correct="false">
+      <span class="option-letter">A</span>
+      <span>Retorna undefined</span>
+    </button>
+
+    <button class="option-btn" data-correct="true">
+      <span class="option-letter">B</span>
+      <span>Stack overflow — loop infinito de chamadas</span>
+    </button>
+
+    <button class="option-btn" data-correct="false">
+      <span class="option-letter">C</span>
+      <span>O JavaScript ignora chamadas após 100 iterações</span>
+    </button>
+
+    <button class="option-btn" data-correct="false">
+      <span class="option-letter">D</span>
+      <span>Nada — recursão funciona sem caso base</span>
+    </button></div>
+      <div class="explanation"><strong>Resposta: B.</strong> Sem caso base, a função chama a si mesma indefinidamente, empilhando frames na call stack até estourar o limite (~10.000 no Node.js).</div>
+    </div>
+
+    <div class="quiz-question" data-question="2">
+      <div class="question-text">
+        <span class="question-number">2</span>
+        <span>Qual a diferença entre memoização e tabulação?</span>
+      </div>
+      
+      <div class="options">
+    <button class="option-btn" data-correct="false">
+      <span class="option-letter">A</span>
+      <span>Memoização é bottom-up, tabulação é top-down</span>
+    </button>
+
+    <button class="option-btn" data-correct="true">
+      <span class="option-letter">B</span>
+      <span>Memoização é top-down (recursivo + cache), tabulação é bottom-up (iterativo)</span>
+    </button>
+
+    <button class="option-btn" data-correct="false">
+      <span class="option-letter">C</span>
+      <span>São exatamente iguais — apenas nomes diferentes</span>
+    </button>
+
+    <button class="option-btn" data-correct="false">
+      <span class="option-letter">D</span>
+      <span>Tabulação usa Map, memoização usa array</span>
+    </button></div>
+      <div class="explanation"><strong>Resposta: B.</strong> Memoização = recursivo com cache (top-down). Tabulação = iterativo preenchendo tabela (bottom-up). Tabulação geralmente é mais eficiente em espaço.</div>
+    </div>
+
+    <div class="quiz-question" data-question="3">
+      <div class="question-text">
+        <span class="question-number">3</span>
+        <span>Fibonacci ingênuo (sem memoização) tem complexidade:</span>
+      </div>
+      
+      <div class="options">
+    <button class="option-btn" data-correct="false">
+      <span class="option-letter">A</span>
+      <span>O(n)</span>
+    </button>
+
+    <button class="option-btn" data-correct="false">
+      <span class="option-letter">B</span>
+      <span>O(n log n)</span>
+    </button>
+
+    <button class="option-btn" data-correct="true">
+      <span class="option-letter">C</span>
+      <span>O(2ⁿ)</span>
+    </button>
+
+    <button class="option-btn" data-correct="false">
+      <span class="option-letter">D</span>
+      <span>O(n²)</span>
+    </button></div>
+      <div class="explanation"><strong>Resposta: C — O(2ⁿ).</strong> Cada chamada gera duas novas chamadas, criando uma árvore binária de altura n. Com memoização, reduz para O(n) — cada valor calculado apenas uma vez.</div>
+    </div></div>
+      <div class="quiz-score hidden" id="quiz-score">Pontuação: <span id="score-correct">0</span> / <span id="score-total">3</span> corretas</div>
+      <div class="quiz-controls"><button class="btn btn-primary" id="btn-restart" style="display:none;">Reiniciar Quiz</button></div>
+    </div>
+  </section>
+
+  <section id="exercise">
+    <h2>Exercício Prático — Otimização de Custos com DP</h2>
+    <p>Use programação dinâmica para resolver um problema real: corte de hastes (rod cutting).</p>
+    <ol><li>Rod Cutting Problem</li></ol>
+    
+    <div class="exercise-step">
+      <h4>Rod Cutting Problem</h4>
+      <p>Você tem uma haste de comprimento n e uma tabela de preços para cada comprimento i. Qual o valor máximo que pode obter cortando a haste?</p>
+      <pre><code>// Preços: comprimento 1=$1, 2=$5, 3=$8, 4=$9, 5=$10
+const prices = [0, 1, 5, 8, 9, 10]; // prices[i] = preço da haste de tamanho i
+
+function rodCutting(n, prices) {
+  const dp = Array(n + 1).fill(0); // dp[i] = valor máximo para haste de tamanho i
+
+  for (let i = 1; i <= n; i++) {
+    let maxVal = -Infinity;
+    for (let j = 1; j <= i; j++) {
+      maxVal = Math.max(maxVal, prices[j] + dp[i - j]);
+    }
+    dp[i] = maxVal;
+  }
+  return dp[n];
+}
+
+console.log(rodCutting(5, prices)); // 13 (corta 2+3: $5+$8)
+// Explicação: haste de 5 pode ser cortada em 2 ($5) + 3 ($8) = $13</code></pre>
+    </div>
+    
+  </section>
+
+  <section id="wrapup">
+    <h2>Resumo e Próximos Passos</h2>
+    <div class="key-takeaways"><ul><li><strong>Sempre defina o caso base</strong> primeiro — é a âncora da recursão.</li><li><strong>Memoização (top-down)</strong> é intuitiva e fácil de implementar com Map.</li><li><strong>Tabulação (bottom-up)</strong> geralmente é mais eficiente e evita stack overflow.</li><li><strong>DP requer: subproblemas sobrepostos + subestrutura ótima.</strong> Identifique esses dois padrões para saber quando usar DP.</li></ul></div>
+    <div class="next-lesson">
+      <p style="margin-bottom:var(--space-xs);"><strong>Próxima lição:</strong> <a href="0007-sorting.html">Lição 0007 — Ordenação</a></p>
+      <p style="margin-bottom:0;font-size:0.9rem;color:var(--text-muted);">Dominaremos Quicksort e Mergesort — os dois algoritmos de ordenação mais importantes.</p>
+    </div>
+    <div class="callout" style="margin-top:var(--space-lg);">
+      <p><strong>💬 Dúvidas?</strong> Se algo não ficou claro, pergunte! O agente é seu professor e pode esclarecer qualquer dúvida, criar exercícios adicionais ou explicar de outro ângulo.</p>
+    </div>
+  </section>
+
+  <footer>
+    <p><strong>Lição 0006</strong> — Recursão & Programação Dinâmica</p>
+    <p>Atualizado em <time datetime="2026-06-11">11 de Junho de 2026</time></p>
+    <p style="margin-top:var(--space-sm);">Parte do Backend Roadmap — Fase 1: DSA</p>
+  </footer>
+</div>
+
+<script>
+(function() {
+  const questions = document.querySelectorAll('.quiz-question');
+  const scoreEl = document.getElementById('quiz-score');
+  const scoreCorrectEl = document.getElementById('score-correct');
+  const scoreTotalEl = document.getElementById('score-total');
+  const restartBtn = document.getElementById('btn-restart');
+
+  let answered = new Set();
+  let correctCount = 0;
+
+  function updateScore() {
+    const total = questions.length;
+    scoreCorrectEl.textContent = correctCount;
+    scoreTotalEl.textContent = total;
+
+    if (answered.size === total) {
+      scoreEl.classList.remove('hidden');
+      restartBtn.style.display = 'inline-block';
+    }
+  }
+
+  function handleOptionClick(btn, questionEl) {
+    if (btn.disabled) return;
+
+    const qId = questionEl.dataset.question;
+    if (answered.has(qId)) return;
+    answered.add(qId);
+
+    const isCorrect = btn.dataset.correct === 'true';
+    const allButtons = questionEl.querySelectorAll('.option-btn');
+    const explanation = questionEl.querySelector('.explanation');
+
+    // Disable all buttons for this question
+    allButtons.forEach(b => {
+      b.disabled = true;
+      const bCorrect = b.dataset.correct === 'true';
+      if (bCorrect) {
+        b.classList.add('correct');
+      } else if (b === btn && !isCorrect) {
+        b.classList.add('incorrect');
+      }
+    });
+
+    if (isCorrect) {
+      correctCount++;
+    }
+
+    // Show explanation
+    explanation.classList.add('visible');
+
+    updateScore();
+  }
+
+  function resetQuiz() {
+    answered.clear();
+    correctCount = 0;
+    scoreEl.classList.add('hidden');
+    restartBtn.style.display = 'none';
+
+    questions.forEach(q => {
+      const buttons = q.querySelectorAll('.option-btn');
+      const explanation = q.querySelector('.explanation');
+
+      buttons.forEach(b => {
+        b.disabled = false;
+        b.classList.remove('correct', 'incorrect');
+      });
+
+      explanation.classList.remove('visible');
+    });
+  }
+
+  // Attach listeners
+  questions.forEach(q => {
+    const buttons = q.querySelectorAll('.option-btn');
+    buttons.forEach(btn => {
+      btn.addEventListener('click', () => handleOptionClick(btn, q));
+    });
+  });
+
+  restartBtn.addEventListener('click', resetQuiz);
+
+  // Initialize score total
+  scoreTotalEl.textContent = questions.length;
+})();
+</script>
+</body>
+</html>

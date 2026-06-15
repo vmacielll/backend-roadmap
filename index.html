@@ -1,0 +1,1176 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Backend Roadmap — Índice de Lições</title>
+<style>
+  /* ============================================================
+     CSS Variables & Theme (extracted from lesson files)
+     ============================================================ */
+  :root {
+    --bg-body: #fafafa;
+    --bg-card: #ffffff;
+    --bg-code: #1e1e2e;
+    --bg-inline: #f3f4f6;
+    --bg-callout: #fff8e1;
+    --bg-callout-border: #ffcc02;
+    --bg-success: #e8f5e9;
+    --bg-success-border: #4caf50;
+    --bg-error: #ffebee;
+    --bg-error-border: #f44336;
+    --bg-table-header: #f5f5f5;
+    --bg-table-row-alt: #fafafa;
+
+    --text-primary: #1a1a2e;
+    --text-secondary: #4a4a6a;
+    --text-muted: #6b6b8a;
+    --text-code: #e0e0e0;
+    --text-link: #2563eb;
+    --text-link-hover: #1d4ed8;
+
+    --border-color: #e5e7eb;
+    --border-radius: 8px;
+    --border-radius-lg: 12px;
+
+    --font-body: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --font-mono: "SF Mono", "Fira Code", "Cascadia Code", "Consolas", "Monaco", monospace;
+
+    --shadow-sm: 0 1px 2px rgba(0,0,0,0.04);
+    --shadow-md: 0 4px 12px rgba(0,0,0,0.06);
+    --shadow-lg: 0 8px 24px rgba(0,0,0,0.08);
+
+    --space-xs: 0.5rem;
+    --space-sm: 0.75rem;
+    --space-md: 1.25rem;
+    --space-lg: 2rem;
+    --space-xl: 3rem;
+    --space-xxl: 4rem;
+
+    --transition: 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  /* ============================================================
+     Reset & Base
+     ============================================================ */
+  *, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    font-size: 16px;
+  }
+
+  body {
+    font-family: var(--font-body);
+    background: var(--bg-body);
+    color: var(--text-primary);
+    line-height: 1.7;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ============================================================
+     Layout
+     ============================================================ */
+  .container {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: var(--space-lg) var(--space-md);
+  }
+
+  /* ============================================================
+     Typography
+     ============================================================ */
+  h1, h2, h3, h4 {
+    font-weight: 700;
+    line-height: 1.3;
+    color: var(--text-primary);
+    margin-bottom: var(--space-sm);
+  }
+
+  h1 {
+    font-size: 2rem;
+    letter-spacing: -0.02em;
+    margin-bottom: var(--space-xs);
+  }
+
+  h2 {
+    font-size: 1.5rem;
+    margin-top: var(--space-xl);
+    padding-bottom: var(--space-xs);
+    border-bottom: 2px solid var(--border-color);
+  }
+
+  h3 {
+    font-size: 1.2rem;
+    margin-top: var(--space-lg);
+  }
+
+  h4 {
+    font-size: 1rem;
+    margin-top: var(--space-md);
+  }
+
+  p {
+    margin-bottom: var(--space-md);
+    color: var(--text-secondary);
+  }
+
+  a {
+    color: var(--text-link);
+    text-decoration: none;
+    border-bottom: 1px solid transparent;
+    transition: border-color var(--transition), color var(--transition);
+  }
+
+  a:hover {
+    color: var(--text-link-hover);
+    border-bottom-color: var(--text-link-hover);
+  }
+
+  ul, ol {
+    margin-bottom: var(--space-md);
+    padding-left: var(--space-lg);
+    color: var(--text-secondary);
+  }
+
+  li {
+    margin-bottom: var(--space-xs);
+  }
+
+  strong {
+    color: var(--text-primary);
+    font-weight: 600;
+  }
+
+  /* ============================================================
+     Header
+     ============================================================ */
+  .page-header {
+    background: var(--bg-card);
+    border-radius: var(--border-radius-lg);
+    padding: var(--space-xl);
+    margin-bottom: var(--space-xl);
+    box-shadow: var(--shadow-md);
+    border: 1px solid var(--border-color);
+  }
+
+  .page-meta {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+    margin-bottom: var(--space-sm);
+    flex-wrap: wrap;
+  }
+
+  .badge {
+    display: inline-block;
+    padding: 0.25rem 0.6rem;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    background: #1e1e2e;
+    color: #fff;
+  }
+
+  .badge--secondary {
+    background: #e0e7ff;
+    color: #3730a3;
+  }
+
+  .badge--success {
+    background: var(--bg-success);
+    color: #1b5e20;
+    border: 1px solid var(--bg-success-border);
+  }
+
+  .page-title {
+    font-size: 2.25rem;
+    margin-bottom: var(--space-md);
+  }
+
+  .page-subtitle {
+    font-size: 1.1rem;
+    color: var(--text-secondary);
+    margin-bottom: var(--space-md);
+    font-weight: 400;
+  }
+
+  .page-context {
+    font-size: 0.9rem;
+    color: var(--text-muted);
+    margin-bottom: 0;
+  }
+
+  .page-context a {
+    color: var(--text-muted);
+    border-bottom: 1px solid var(--text-muted);
+  }
+
+  .page-context a:hover {
+    color: var(--text-link);
+    border-bottom-color: var(--text-link);
+  }
+
+  /* ============================================================
+     Progress Bar
+     ============================================================ */
+  .progress-section {
+    background: var(--bg-card);
+    border-radius: var(--border-radius-lg);
+    padding: var(--space-lg);
+    margin-bottom: var(--space-xl);
+    box-shadow: var(--shadow-sm);
+    border: 1px solid var(--border-color);
+  }
+
+  .progress-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: var(--space-sm);
+    flex-wrap: wrap;
+    gap: var(--space-xs);
+  }
+
+  .progress-title {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+
+  .progress-count {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    font-weight: 500;
+  }
+
+  .progress-bar {
+    width: 100%;
+    height: 8px;
+    background: var(--bg-inline);
+    border-radius: 999px;
+    overflow: hidden;
+    margin-bottom: var(--space-xs);
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--bg-success-border), #66bb6a);
+    border-radius: 999px;
+    transition: width 1s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .progress-percentage {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    text-align: right;
+  }
+
+  /* ============================================================
+     Phase Sections
+     ============================================================ */
+  .phase {
+    margin-bottom: var(--space-xl);
+  }
+
+  .phase-header {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+    margin-bottom: var(--space-md);
+    cursor: pointer;
+    user-select: none;
+    padding: var(--space-sm) 0;
+    border-bottom: 2px solid var(--border-color);
+    transition: border-color var(--transition);
+  }
+
+  .phase-header:hover {
+    border-bottom-color: var(--text-link);
+  }
+
+  .phase-header h2 {
+    margin: 0;
+    padding: 0;
+    border: none;
+    font-size: 1.35rem;
+    flex: 1;
+  }
+
+  .phase-toggle {
+    font-size: 1rem;
+    color: var(--text-muted);
+    transition: transform var(--transition);
+    display: inline-block;
+    width: 24px;
+    text-align: center;
+  }
+
+  .phase.collapsed .phase-toggle {
+    transform: rotate(-90deg);
+  }
+
+  .phase-description {
+    color: var(--text-secondary);
+    font-size: 0.95rem;
+    margin-bottom: var(--space-md);
+    margin-top: calc(-1 * var(--space-xs));
+  }
+
+  .phase-content {
+    display: block;
+  }
+
+  .phase.collapsed .phase-content {
+    display: none;
+  }
+
+  /* ============================================================
+     Lesson Grid
+     ============================================================ */
+  .lesson-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: var(--space-sm);
+  }
+
+  .lesson-card {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-sm);
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: var(--border-radius);
+    padding: var(--space-sm) var(--space-md);
+    transition: all var(--transition);
+    text-decoration: none;
+    color: inherit;
+  }
+
+  .lesson-card:hover {
+    border-color: var(--text-link);
+    box-shadow: var(--shadow-md);
+    transform: translateY(-2px);
+  }
+
+  .lesson-card:hover .lesson-card-title {
+    color: var(--text-link);
+  }
+
+  .lesson-number {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    height: 44px;
+    border-radius: var(--border-radius);
+    background: var(--bg-inline);
+    color: var(--text-muted);
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+
+  .lesson-card.completed .lesson-number {
+    background: var(--bg-success);
+    color: var(--bg-success-border);
+  }
+
+  .lesson-card-body {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .lesson-card-title {
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    line-height: 1.4;
+    margin-bottom: 2px;
+    transition: color var(--transition);
+  }
+
+  .lesson-card-meta {
+    display: flex;
+    align-items: center;
+    gap: var(--space-xs);
+    font-size: 0.8rem;
+    color: var(--text-muted);
+  }
+
+  .status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+  }
+
+  .status-badge--done {
+    background: var(--bg-success);
+    color: #1b5e20;
+  }
+
+  .status-badge--pending {
+    background: var(--bg-inline);
+    color: var(--text-muted);
+  }
+
+  /* ============================================================
+     Footer
+     ============================================================ */
+  footer {
+    margin-top: var(--space-xxl);
+    padding-top: var(--space-lg);
+    border-top: 2px solid var(--border-color);
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 0.9rem;
+  }
+
+  footer a {
+    color: var(--text-muted);
+  }
+
+  /* ============================================================
+     Print Styles
+     ============================================================ */
+  @media print {
+    body {
+      background: #fff;
+      font-size: 12pt;
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 100%;
+      padding: 0;
+    }
+
+    .page-header,
+    .progress-section,
+    .lesson-card {
+      box-shadow: none;
+      border: 1px solid #ccc;
+    }
+
+    .phase-content {
+      display: block !important;
+    }
+
+    .phase-toggle {
+      display: none;
+    }
+
+    .lesson-card {
+      break-inside: avoid;
+    }
+
+    .phase {
+      page-break-inside: avoid;
+    }
+
+    a {
+      color: #000;
+      text-decoration: none;
+    }
+
+    a[href]::after {
+      content: " (" attr(href) ")";
+      font-size: 0.8em;
+      color: #666;
+    }
+
+    .progress-fill {
+      background: #4caf50;
+    }
+  }
+
+  /* ============================================================
+     Responsive
+     ============================================================ */
+  @media (max-width: 640px) {
+    .page-title {
+      font-size: 1.6rem;
+    }
+
+    h2 {
+      font-size: 1.25rem;
+    }
+
+    .container {
+      padding: var(--space-md);
+    }
+
+    .page-header {
+      padding: var(--space-lg);
+    }
+
+    .lesson-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .progress-header {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <!-- ============================================================
+       HEADER
+       ============================================================ -->
+  <header class="page-header">
+    <div class="page-meta">
+      <span class="badge">Backend Roadmap</span>
+      <span class="badge badge--secondary">54 Lições</span>
+      <span class="badge badge--success">1 Concluída</span>
+    </div>
+    <h1 class="page-title">Índice de Lições</h1>
+    <p class="page-subtitle">
+      Currículo completo de backend: de estruturas de dados a sistemas distribuídos,
+      passando por arquitetura, infraestrutura, segurança e especialização.
+    </p>
+    <p class="page-context">
+      Este índice faz parte da Missão de Backend.
+      Consulte o Roadmap completo para contexto e objetivos.
+    </p>
+  </header>
+
+  <!-- ============================================================
+       PROGRESS
+       ============================================================ -->
+  <div class="progress-section">
+    <div class="progress-header">
+      <span class="progress-title">Progresso Geral</span>
+      <span class="progress-count">1 de 54 concluídas</span>
+    </div>
+    <div class="progress-bar">
+      <div class="progress-fill" style="width: 1.85%;"></div>
+    </div>
+    <div class="progress-percentage">~1.85%</div>
+  </div>
+
+  <!-- ============================================================
+       FASE 1 — Fundação (DSA + OOP)
+       ============================================================ -->
+  <section class="phase" id="fase1">
+    <div class="phase-header" onclick="document.getElementById('fase1').classList.toggle('collapsed')">
+      <h2>Fase 1 — Fundação <span style="font-weight:400;color:var(--text-muted);">(DSA + OOP)</span></h2>
+      <span class="phase-toggle">▾</span>
+    </div>
+    <p class="phase-description">
+      Estruturas de dados, algoritmos, complexidade de tempo e fundamentos de orientação a objetos.
+      A base técnica para todas as decisões de arquitetura que virão.
+    </p>
+    <div class="phase-content">
+      <div class="lesson-grid">
+        <a class="lesson-card completed" href="0001-arrays-hashmaps-bigo.html">
+          <span class="lesson-number">0001</span>
+          <div class="lesson-card-body">
+            <div class="lesson-card-title">Arrays &amp; HashMaps + Big O</div>
+            <div class="lesson-card-meta">
+              <span class="status-badge status-badge--done">✓ Concluída</span>
+            </div>
+          </div>
+        </a>
+        <a class="lesson-card" href="0002-stacks-queues.html">
+          <span class="lesson-number">0002</span>
+          <div class="lesson-card-body">
+            <div class="lesson-card-title">Stacks &amp; Queues</div>
+            <div class="lesson-card-meta">
+              <span class="status-badge status-badge--pending">Pendente</span>
+            </div>
+          </div>
+        </a>
+        <a class="lesson-card" href="0003-linked-lists.html">
+          <span class="lesson-number">0003</span>
+          <div class="lesson-card-body">
+            <div class="lesson-card-title">Linked Lists</div>
+            <div class="lesson-card-meta">
+              <span class="status-badge status-badge--pending">Pendente</span>
+            </div>
+          </div>
+        </a>
+        <a class="lesson-card" href="0004-trees.html">
+          <span class="lesson-number">0004</span>
+          <div class="lesson-card-body">
+            <div class="lesson-card-title">Árvores (Trees)</div>
+            <div class="lesson-card-meta">
+              <span class="status-badge status-badge--pending">Pendente</span>
+            </div>
+          </div>
+        </a>
+        <a class="lesson-card" href="0005-graphs.html">
+          <span class="lesson-number">0005</span>
+          <div class="lesson-card-body">
+            <div class="lesson-card-title">Grafos (Graphs)</div>
+            <div class="lesson-card-meta">
+              <span class="status-badge status-badge--pending">Pendente</span>
+            </div>
+          </div>
+        </a>
+        <a class="lesson-card" href="0006-recursion-dp.html">
+          <span class="lesson-number">0006</span>
+          <div class="lesson-card-body">
+            <div class="lesson-card-title">Recursão &amp; Programação Dinâmica</div>
+            <div class="lesson-card-meta">
+              <span class="status-badge status-badge--pending">Pendente</span>
+            </div>
+          </div>
+        </a>
+        <a class="lesson-card" href="0007-sorting.html">
+          <span class="lesson-number">0007</span>
+          <div class="lesson-card-body">
+            <div class="lesson-card-title">Algoritmos de Ordenação</div>
+            <div class="lesson-card-meta">
+              <span class="status-badge status-badge--pending">Pendente</span>
+            </div>
+          </div>
+        </a>
+        <a class="lesson-card" href="0008-searching.html">
+          <span class="lesson-number">0008</span>
+          <div class="lesson-card-body">
+            <div class="lesson-card-title">Algoritmos de Busca</div>
+            <div class="lesson-card-meta">
+              <span class="status-badge status-badge--pending">Pendente</span>
+            </div>
+          </div>
+        </a>
+        <a class="lesson-card" href="0009-oop-review.html">
+          <span class="lesson-number">0009</span>
+          <div class="lesson-card-body">
+            <div class="lesson-card-title">OOP — Revisão Profunda + SOLID</div>
+            <div class="lesson-card-meta">
+              <span class="status-badge status-badge--pending">Pendente</span>
+            </div>
+          </div>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       FASE 2 — Design & Arquitetura
+       ============================================================ -->
+  <section class="phase" id="fase2">
+    <div class="phase-header" onclick="document.getElementById('fase2').classList.toggle('collapsed')">
+      <h2>Fase 2 — Design &amp; Arquitetura</h2>
+      <span class="phase-toggle">▾</span>
+    </div>
+    <p class="phase-description">
+      Padrões de projeto, princípios SOLID, arquitetura de software e o modelo de concorrência do Node.js.
+    </p>
+    <div class="phase-content">
+      <div class="lesson-grid">
+        <a class="lesson-card" href="0010-solid-deep.html">
+          <span class="lesson-number">0010</span>
+          <div class="lesson-card-body">
+            <div class="lesson-card-title">SOLID — Aprofundamento</div>
+            <div class="lesson-card-meta">
+              <span class="status-badge status-badge--pending">Pendente</span>
+            </div>
+          </div>
+        </a>
+        <a class="lesson-card" href="0011-creational-patterns.html">
+          <span class="lesson-number">0011</span>
+          <div class="lesson-card-body">
+            <div class="lesson-card-title">Padrões Criacionais</div>
+            <div class="lesson-card-meta">
+              <span class="status-badge status-badge--pending">Pendente</span>
+            </div>
+          </div>
+        </a>
+        <a class="lesson-card" href="0012-structural-patterns.html">
+          <span class="lesson-number">0012</span>
+          <div class="lesson-card-body">
+            <div class="lesson-card-title">Padrões Estruturais</div>
+            <div class="lesson-card-meta">
+              <span class="status-badge status-badge--pending">Pendente</span>
+            </div>
+          </div>
+        </a>
+        <a class="lesson-card" href="0013-behavioral-patterns.html">
+          <span class="lesson-number">0013</span>
+          <div class="lesson-card-body">
+            <div class="lesson-card-title">Padrões Comportamentais</div>
+            <div class="lesson-card-meta">
+              <span class="status-badge status-badge--pending">Pendente</span>
+            </div>
+          </div>
+        </a>
+        <a class="lesson-card" href="0014-architectural-patterns.html">
+          <span class="lesson-number">0014</span>
+          <div class="lesson-card-body">
+            <div class="lesson-card-title">Padrões Arquiteturais</div>
+            <div class="lesson-card-meta">
+              <span class="status-badge status-badge--pending">Pendente</span>
+            </div>
+          </div>
+        </a>
+        <a class="lesson-card" href="0015-antipatterns.html">
+          <span class="lesson-number">0015</span>
+          <div class="lesson-card-body">
+            <div class="lesson-card-title">Anti-patterns Comuns</div>
+            <div class="lesson-card-meta">
+              <span class="status-badge status-badge--pending">Pendente</span>
+            </div>
+          </div>
+        </a>
+        <a class="lesson-card" href="0016-event-loop.html">
+          <span class="lesson-number">0016</span>
+          <div class="lesson-card-body">
+            <div class="lesson-card-title">Node.js Event Loop</div>
+            <div class="lesson-card-meta">
+              <span class="status-badge status-badge--pending">Pendente</span>
+            </div>
+          </div>
+        </a>
+        <a class="lesson-card" href="0017-concurrency.html">
+          <span class="lesson-number">0017</span>
+          <div class="lesson-card-body">
+            <div class="lesson-card-title">Concorrência no Node.js</div>
+            <div class="lesson-card-meta">
+              <span class="status-badge status-badge--pending">Pendente</span>
+            </div>
+          </div>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       FASE 3 — Infraestrutura & Dados
+       ============================================================ -->
+  <section class="phase" id="fase3">
+    <div class="phase-header" onclick="document.getElementById('fase3').classList.toggle('collapsed')">
+      <h2>Fase 3 — Infraestrutura &amp; Dados</h2>
+      <span class="phase-toggle">▾</span>
+    </div>
+    <p class="phase-description">
+      Containers, pipelines de CI/CD, fundamentos de cloud e serviços em prática.
+    </p>
+    <div class="phase-content">
+      <div class="lesson-grid">
+        <a class="lesson-card" href="0018-docker-review.html">
+          <span class="lesson-number">0018</span>
+          <div class="lesson-card-body">
+            <div class="lesson-card-title">Docker — Revisão Completa</div>
+            <div class="lesson-card-meta">
+              <span class="status-badge status-badge--pending">Pendente</span>
+            </div>
+          </div>
+        </a>
+        <a class="lesson-card" href="0019-cicd-review.html">
+          <span class="lesson-number">0019</span>
+          <div class="lesson-card-body">
+            <div class="lesson-card-title">CI/CD — Revisão de Pipelines</div>
+            <div class="lesson-card-meta">
+              <span class="status-badge status-badge--pending">Pendente</span>
+            </div>
+          </div>
+        </a>
+        <a class="lesson-card" href="0020-cloud-fundamentals.html">
+          <span class="lesson-number">0020</span>
+          <div class="lesson-card-body">
+            <div class="lesson-card-title">Cloud Computing — Fundamentos</div>
+            <div class="lesson-card-meta">
+              <span class="status-badge status-badge--pending">Pendente</span>
+            </div>
+          </div>
+        </a>
+        <a class="lesson-card" href="0021-cloud-services.html">
+          <span class="lesson-number">0021</span>
+          <div class="lesson-card-body">
+            <div class="lesson-card-title">Cloud Services na Prática</div>
+            <div class="lesson-card-meta">
+              <span class="status-badge status-badge--pending">Pendente</span>
+            </div>
+          </div>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       FASE 4 — Sistemas Distribuídos
+       ============================================================ -->
+  <section class="phase" id="fase4">
+    <div class="phase-header" onclick="document.getElementById('fase4').classList.toggle('collapsed')">
+      <h2>Fase 4 — Sistemas Distribuídos</h2>
+      <span class="phase-toggle">▾</span>
+    </div>
+    <p class="phase-description">
+      Design de sistemas escaláveis, bancos de dados distribuídos, caching, filas de mensagens
+      e performance de banco de dados.
+    </p>
+    <div class="phase-content">
+      <div class="lesson-grid">
+        <a class="lesson-card" href="0022-system-design-basics.html">
+          <span class="lesson-number">0022</span>
+          <div class="lesson-card-body">
+            <div class="lesson-card-title">System Design Fundamentals</div>
+            <div class="lesson-card-meta">
+              <span class="status-badge status-badge--pending">Pendente</span>
+            </div>
+          </div>
+        </a>
+        <a class="lesson-card" href="0023-cap-theorem.html">
+          <span class="lesson-number">0023</span>
+          <div class="lesson-card-body">
+            <div class="lesson-card-title">CAP Theorem &amp; Consistency</div>
+            <div class="lesson-card-meta">
+              <span class="status-badge status-badge--pending">Pendente</span>
+            </div>
+          </div>
+        </a>
+        <a class="lesson-card" href="0024-monolith-vs-microservices.html">
+          <span class="lesson-number">0024</span>
+          <div class="lesson-card-body">
+            <div class="lesson-card-title">Monolith vs Microservices</div>
+            <div class="lesson-card-meta">
+              <span class="status-badge status-badge--pending">Pendente</span>
+            </div>
+          </div>
+        </a>
+        <a class="lesson-card" href="0025-db-sharding.html">
+          <span class="lesson-number">0025</span>
+          <div class="lesson-card-body">
+            <div class="lesson-card-title">Database Sharding &amp; Replication</div>
+            <div class="lesson-card-meta">
+              <span class="status-badge status-badge--pending">Pendente</span>
+            </div>
+          </div>
+        </a>
+        <a class="lesson-card" href="0026-redis-fundamentals.html">
+          <span class="lesson-number">0026</span>
+          <div class="lesson-card-body">
+            <div class="lesson-card-title">Redis &amp; Caching Fundamentals</div>
+            <div class="lesson-card-meta">
+              <span class="status-badge status-badge--pending">Pendente</span>
+            </div>
+          </div>
+        </a>
+        <a class="lesson-card" href="0027-cache-patterns.html">
+          <span class="lesson-number">0027</span>
+          <div class="lesson-card-body">
+            <div class="lesson-card-title">Cache Patterns &amp; Invalidation</div>
+            <div class="lesson-card-meta">
+              <span class="status-badge status-badge--pending">Pendente</span>
+            </div>
+          </div>
+        </a>
+        <a class="lesson-card" href="0028-cache-eviction.html">
+          <span class="lesson-number">0028</span>
+          <div class="lesson-card-body">
+            <div class="lesson-card-title">Eviction Policies &amp; Cache Stampede</div>
+            <div class="lesson-card-meta">
+              <span class="status-badge status-badge--pending">Pendente</span>
+            </div>
+          </div>
+        </a>
+        <a class="lesson-card" href="0029-message-queues.html">
+          <span class="lesson-number">0029</span>
+          <div class="lesson-card-body">
+            <div class="lesson-card-title">Message Queues Fundamentals</div>
+            <div class="lesson-card-meta">
+              <span class="status-badge status-badge--pending">Pendente</span>
+            </div>
+          </div>
+        </a>
+        <a class="lesson-card" href="0030-dlq-delivery.html">
+          <span class="lesson-number">0030</span>
+          <div class="lesson-card-body">
+            <div class="lesson-card-title">Dead Letter Queues &amp; Delivery</div>
+            <div class="lesson-card-meta">
+              <span class="status-badge status-badge--pending">Pendente</span>
+            </div>
+          </div>
+        </a>
+        <a class="lesson-card" href="0031-async-jobs.html">
+          <span class="lesson-number">0031</span>
+          <div class="lesson-card-body">
+            <div class="lesson-card-title">Async Processing &amp; Background Jobs</div>
+            <div class="lesson-card-meta">
+              <span class="status-badge status-badge--pending">Pendente</span>
+            </div>
+          </div>
+        </a>
+        <a class="lesson-card" href="0032-db-performance.html">
+          <span class="lesson-number">0032</span>
+          <div class="lesson-card-body">
+            <div class="lesson-card-title">Database Performance — EXPLAIN &amp; N+1</div>
+            <div class="lesson-card-meta">
+              <span class="status-badge status-badge--pending">Pendente</span>
+            </div>
+          </div>
+        </a>
+        <a class="lesson-card" href="0033-index-strategies.html">
+          <span class="lesson-number">0033</span>
+          <div class="lesson-card-body">
+            <div class="lesson-card-title">Index Strategies &amp; Connection Pooling</div>
+            <div class="lesson-card-meta">
+              <span class="status-badge status-badge--pending">Pendente</span>
+            </div>
+          </div>
+        </a>
+        <a class="lesson-card" href="0034-db-replication.html">
+          <span class="lesson-number">0034</span>
+          <div class="lesson-card-body">
+            <div class="lesson-card-title">Database Replication &amp; Partitioning</div>
+            <div class="lesson-card-meta">
+              <span class="status-badge status-badge--pending">Pendente</span>
+            </div>
+          </div>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       FASE 5 — Segurança & Operação
+       ============================================================ -->
+  <section class="phase" id="fase5">
+    <div class="phase-header" onclick="document.getElementById('fase5').classList.toggle('collapsed')">
+      <h2>Fase 5 — Segurança &amp; Operação</h2>
+      <span class="phase-toggle">▾</span>
+    </div>
+    <p class="phase-description">
+      Segurança de aplicações web, autenticação, autorização, criptografia e observabilidade.
+    </p>
+    <div class="phase-content">
+      <div class="lesson-grid">
+        <a class="lesson-card" href="0035-owasp-top10.html">
+          <span class="lesson-number">0035</span>
+          <div class="lesson-card-body">
+            <div class="lesson-card-title">OWASP Top 10</div>
+            <div class="lesson-card-meta">
+              <span class="status-badge status-badge--pending">Pendente</span>
+            </div>
+          </div>
+        </a>
+        <a class="lesson-card" href="0036-https-tls.html">
+          <span class="lesson-number">0036</span>
+          <div class="lesson-card-body">
+            <div class="lesson-card-title">HTTPS/TLS &amp; Certificados</div>
+            <div class="lesson-card-meta">
+              <span class="status-badge status-badge--pending">Pendente</span>
+            </div>
+          </div>
+        </a>
+        <a class="lesson-card" href="0037-cors-csp.html">
+          <span class="lesson-number">0037</span>
+          <div class="lesson-card-body">
+            <div class="lesson-card-title">CORS, CSP &amp; Input Sanitization</div>
+            <div class="lesson-card-meta">
+              <span class="status-badge status-badge--pending">Pendente</span>
+            </div>
+          </div>
+        </a>
+        <a class="lesson-card" href="0038-rate-limiting.html">
+          <span class="lesson-number">0038</span>
+          <div class="lesson-card-body">
+            <div class="lesson-card-title">Rate Limiting &amp; Brute Force Protection</div>
+            <div class="lesson-card-meta">
+              <span class="status-badge status-badge--pending">Pendente</span>
+            </div>
+          </div>
+        </a>
+        <a class="lesson-card" href="0039-jwt-auth.html">
+          <span class="lesson-number">0039</span>
+          <div class="lesson-card-body">
+            <div class="lesson-card-title">JWT — Estrutura, Claims, Refresh Tokens</div>
+            <div class="lesson-card-meta">
+              <span class="status-badge status-badge--pending">Pendente</span>
+            </div>
+          </div>
+        </a>
+        <a class="lesson-card" href="0040-oauth2.html">
+          <span class="lesson-number">0040</span>
+          <div class="lesson-card-body">
+            <div class="lesson-card-title">OAuth 2.0 — Authorization Code &amp; PKCE</div>
+            <div class="lesson-card-meta">
+              <span class="status-badge status-badge--pending">Pendente</span>
+            </div>
+          </div>
+        </a>
+        <a class="lesson-card" href="0041-password-hashing.html">
+          <span class="lesson-number">0041</span>
+          <div class="lesson-card-body">
+            <div class="lesson-card-title">Password Hashing — Bcrypt, Argon2 &amp; RBAC</div>
+            <div class="lesson-card-meta">
+              <span class="status-badge status-badge--pending">Pendente</span>
+            </div>
+          </div>
+        </a>
+        <a class="lesson-card" href="0042-monitoring.html">
+          <span class="lesson-number">0042</span>
+          <div class="lesson-card-body">
+            <div class="lesson-card-title">Monitoring — Logging, Metrics &amp; Tracing</div>
+            <div class="lesson-card-meta">
+              <span class="status-badge status-badge--pending">Pendente</span>
+            </div>
+          </div>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       FASE 6 — Especialização & Revisões
+       ============================================================ -->
+  <section class="phase" id="fase6">
+    <div class="phase-header" onclick="document.getElementById('fase6').classList.toggle('collapsed')">
+      <h2>Fase 6 — Especialização &amp; Revisões</h2>
+      <span class="phase-toggle">▾</span>
+    </div>
+    <p class="phase-description">
+      SQL avançado, testes, APIs modernas, NoSQL, comunicação em tempo real, IA aplicada e frameworks contemporâneos.
+    </p>
+    <div class="phase-content">
+      <div class="lesson-grid">
+        <a class="lesson-card" href="0043-sql-advanced.html">
+          <span class="lesson-number">0043</span>
+          <div class="lesson-card-body">
+            <div class="lesson-card-title">SQL Avançado — Window Functions &amp; CTEs</div>
+            <div class="lesson-card-meta">
+              <span class="status-badge status-badge--pending">Pendente</span>
+            </div>
+          </div>
+        </a>
+        <a class="lesson-card" href="0044-transactions-isolation.html">
+          <span class="lesson-number">0044</span>
+          <div class="lesson-card-body">
+            <div class="lesson-card-title">Transactions, Isolation Levels &amp; Indexes</div>
+            <div class="lesson-card-meta">
+              <span class="status-badge status-badge--pending">Pendente</span>
+            </div>
+          </div>
+        </a>
+        <a class="lesson-card" href="0045-rest-advanced.html">
+          <span class="lesson-number">0045</span>
+          <div class="lesson-card-body">
+            <div class="lesson-card-title">REST API Avançado — Pagination &amp; Filtering</div>
+            <div class="lesson-card-meta">
+              <span class="status-badge status-badge--pending">Pendente</span>
+            </div>
+          </div>
+        </a>
+        <a class="lesson-card" href="0046-testing-unit.html">
+          <span class="lesson-number">0046</span>
+          <div class="lesson-card-body">
+            <div class="lesson-card-title">Testing — Unit Tests &amp; Mocks</div>
+            <div class="lesson-card-meta">
+              <span class="status-badge status-badge--pending">Pendente</span>
+            </div>
+          </div>
+        </a>
+        <a class="lesson-card" href="0047-testing-integration.html">
+          <span class="lesson-number">0047</span>
+          <div class="lesson-card-body">
+            <div class="lesson-card-title">Integration Tests &amp; TDD</div>
+            <div class="lesson-card-meta">
+              <span class="status-badge status-badge--pending">Pendente</span>
+            </div>
+          </div>
+        </a>
+        <a class="lesson-card" href="0048-nosql-review.html">
+          <span class="lesson-number">0048</span>
+          <div class="lesson-card-body">
+            <div class="lesson-card-title">NoSQL — MongoDB &amp; Trade-offs</div>
+            <div class="lesson-card-meta">
+              <span class="status-badge status-badge--pending">Pendente</span>
+            </div>
+          </div>
+        </a>
+        <a class="lesson-card" href="0049-graphql.html">
+          <span class="lesson-number">0049</span>
+          <div class="lesson-card-body">
+            <div class="lesson-card-title">GraphQL Fundamentals</div>
+            <div class="lesson-card-meta">
+              <span class="status-badge status-badge--pending">Pendente</span>
+            </div>
+          </div>
+        </a>
+        <a class="lesson-card" href="0050-websockets.html">
+          <span class="lesson-number">0050</span>
+          <div class="lesson-card-body">
+            <div class="lesson-card-title">WebSockets</div>
+            <div class="lesson-card-meta">
+              <span class="status-badge status-badge--pending">Pendente</span>
+            </div>
+          </div>
+        </a>
+        <a class="lesson-card" href="0051-grpc.html">
+          <span class="lesson-number">0051</span>
+          <div class="lesson-card-body">
+            <div class="lesson-card-title">gRPC</div>
+            <div class="lesson-card-meta">
+              <span class="status-badge status-badge--pending">Pendente</span>
+            </div>
+          </div>
+        </a>
+        <a class="lesson-card" href="0052-rag.html">
+          <span class="lesson-number">0052</span>
+          <div class="lesson-card-body">
+            <div class="lesson-card-title">RAG — Retrieval-Augmented Generation</div>
+            <div class="lesson-card-meta">
+              <span class="status-badge status-badge--pending">Pendente</span>
+            </div>
+          </div>
+        </a>
+        <a class="lesson-card" href="0053-vector-search.html">
+          <span class="lesson-number">0053</span>
+          <div class="lesson-card-body">
+            <div class="lesson-card-title">Vector Search &amp; Embeddings</div>
+            <div class="lesson-card-meta">
+              <span class="status-badge status-badge--pending">Pendente</span>
+            </div>
+          </div>
+        </a>
+        <a class="lesson-card" href="0054-modern-framework.html">
+          <span class="lesson-number">0054</span>
+          <div class="lesson-card-body">
+            <div class="lesson-card-title">Framework Moderno — Hono, Fastify, NestJS</div>
+            <div class="lesson-card-meta">
+              <span class="status-badge status-badge--pending">Pendente</span>
+            </div>
+          </div>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       FOOTER
+       ============================================================ -->
+  <footer>
+    <p>
+      Backend Roadmap — 54 lições · Missão · Roadmap
+    </p>
+    <p style="margin-top: 4px; font-size: 0.8rem;">
+      Clique em qualquer fase para expandir ou recolher.
+    </p>
+  </footer>
+
+</div>
+
+</body>
+</html>
